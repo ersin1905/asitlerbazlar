@@ -1,0 +1,4335 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>LGS Sanal Kimya Laboratuvarı | Asitler ve Bazlar (F.8.4.4)</title>
+  <style>
+    /* ==========================================================================
+       1. TASARIM DEĞİŞKENLERİ VE TEMEL STİLLER (SIFIR DIŞ BAĞIMLILIK)
+       ========================================================================== */
+    :root {
+      --bg-page: #f0f7ff;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --indigo: #4f46e5;
+      --acid: #dc2626;
+      --acid-soft: #fee2e2;
+      --base: #0284c7;
+      --base-soft: #e0f2fe;
+      --neutral: #7c3aed;
+      --neutral-soft: #ede9fe;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --radius-lg: 14px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.24);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(155deg, #eff6ff 0%, #f8fafc 48%, #eef2ff 100%);
+      color: var(--text-main);
+      line-height: 1.36;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       2. KOMPAKT ÜST KONTROL ÇUBUĞU VE 10 AŞAMA NAVİGASYONU
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 5px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand h1 {
+      font-size: clamp(0.88rem, 1.5vw, 1.05rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text-main);
+    }
+
+    .brand p {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-pill {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 28px;
+      transition: all 0.18s ease;
+    }
+
+    .ctrl-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+    .ctrl-btn:active { transform: scale(0.97); }
+    .ctrl-btn.sound-on { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .ctrl-btn.report-btn { background: #f59e0b; border-color: #d97706; color: #ffffff; }
+    .ctrl-btn.report-btn:hover { background: #d97706; }
+    .ctrl-btn.danger-btn:hover { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+    /* 10 Aşama Navigasyon Çubuğu */
+    .stage-nav {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 1px;
+      scrollbar-width: thin;
+    }
+
+    .stage-pill {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 3px 7px;
+      min-height: 27px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .stage-pill .num {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .stage-pill.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .stage-pill.active .num {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .stage-pill.done {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .stage-pill.done .num {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .stage-pill.active.done {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .stage-pill.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
+    /* Mini İlerleme Çubuğu */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-label {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb 0%, #10b981 60%, #f59e0b 100%);
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    .progress-pct {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-main);
+      min-width: 30px;
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       3. ANA İÇERİK KONTEYNERİ & KOMPAKT TEK EKRAN KARTLARI
+       ========================================================================== */
+    .main-container {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 6px auto 6px;
+      padding: 0 10px;
+    }
+
+    .stage-header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      margin-bottom: 6px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stage-head-info {
+      min-width: 0;
+      flex: 1 1 360px;
+    }
+
+    .stage-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .stage-title {
+      font-size: clamp(0.9rem, 1.45vw, 1.05rem);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.18;
+    }
+
+    .stage-desc {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      margin-top: 2px;
+      line-height: 1.24;
+    }
+
+    .tga-steps-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tga-chip {
+      padding: 4px 10px;
+      min-height: 28px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .tga-chip.clickable { cursor: pointer; }
+    .tga-chip.clickable:hover { border-color: var(--primary); color: var(--primary-dark); transform: translateY(-1px); }
+    .tga-chip.current { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+    .tga-chip.done { background: var(--success-soft); border-color: #4ade80; color: #166534; }
+    .tga-chip.pulse-cta {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #fff;
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45);
+      animation: pulseGreen 1.6s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
+      50% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+    }
+
+    /* Deney Masası Kartı */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid #f1f5f9;
+    }
+
+    .card-title h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-g { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 999px; font-size: 0.67rem; font-weight: 800; }
+
+    /* Kilit Katmanı */
+    .locked-section { min-height: 230px; }
+    .locked-section .lock-content { filter: blur(3px); opacity: 0.35; pointer-events: none; user-select: none; }
+
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgba(248, 250, 252, 0.64);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lock-box {
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      text-align: center;
+      max-width: 420px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Dönüt Kutuları */
+    .feedback-box {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: none;
+      line-height: 1.32;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+    .feedback-box.success { background: #f0fdf4; border: 1.5px solid #4ade80; color: #166534; }
+    .feedback-box.warn { background: #fffbeb; border: 1.5px solid #fbbf24; color: #92400e; }
+    .feedback-box.error { background: #fef2f2; border: 1.5px solid #f87171; color: #991b1b; }
+
+    /* Butonlar */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.22); }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-danger { background: var(--acid); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-outline { background: #fff; color: var(--text-main); border: 1.5px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 4px 10px; min-height: 28px; font-size: 0.74rem; border-radius: var(--radius-sm); }
+
+    /* Önceki Aşama Butonu (Gözlem Alanı yanında belirgin çivit-mor vurgulu) */
+    .btn-prev-stage {
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1.5px solid #a5b4fc;
+      font-weight: 800;
+    }
+
+    .btn-prev-stage:hover {
+      background: #e0e7ff;
+      border-color: #6366f1;
+    }
+
+    .btn-prev-stage.highlighted {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      border-color: #4338ca;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.32);
+    }
+
+    .btn-prev-stage.highlighted:hover {
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+    }
+
+    /* ==========================================================================
+       4. BEHERLER, KAPLAR VE LABORATUVAR BİLEŞENLERİ (TEK EKRAN ÖLÇEKLİ)
+       ========================================================================== */
+    .beakers-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 5px;
+    }
+
+    .beakers-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .beakers-grid.cols-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    @media (max-width: 960px) {
+      .beakers-grid, .beakers-grid.cols-6 {
+        grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      }
+      .beakers-grid.cols-3 {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+    }
+
+    .beaker-card {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 7px;
+      text-align: center;
+      transition: all 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .beaker-card.clickable { cursor: pointer; }
+    .beaker-card.clickable:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .beaker-card.active-card { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16); }
+    .beaker-card.done-card { border-color: #4ade80; background: #f0fdf4; }
+
+    .beaker-formula { font-size: 0.84rem; font-weight: 900; color: var(--text-main); line-height: 1.15; }
+    .beaker-sub { font-size: 0.66rem; color: var(--text-muted); margin-top: 2px; min-height: 22px; line-height: 1.15; }
+
+    .nh3-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      border-radius: 5px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      margin-top: 2px;
+    }
+
+    .rule-banner {
+      margin-top: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 0.77rem;
+      line-height: 1.28;
+    }
+
+    .danger-banner {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #991b1b;
+      font-weight: 800;
+      font-size: 0.77rem;
+      margin-bottom: 6px;
+      line-height: 1.28;
+    }
+
+    /* Aşama 1: Mikroskop Paneli */
+    .microscope-panel {
+      margin-top: 7px;
+      background: #0f172a;
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      display: grid;
+      grid-template-columns: minmax(156px, 190px) 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .microscope-panel { grid-template-columns: 1fr; }
+    }
+
+    .ion-circle {
+      width: 146px;
+      height: 146px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #1e293b, #020617);
+      border: 4px solid #38bdf8;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 22px rgba(56, 189, 248, 0.3), 0 0 14px rgba(56, 189, 248, 0.2);
+    }
+
+    .ion-dot {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #fff;
+      animation: floatIon 3.2s ease-in-out infinite alternate;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .ion-h { background: radial-gradient(circle at 30% 30%, #f87171, #dc2626); border: 1.5px solid #fecaca; }
+    .ion-oh { background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7); border: 1.5px solid #bae6fd; }
+
+    @keyframes floatIon {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(4px, -5px); }
+    }
+
+    .s1-choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 7px 0 5px;
+    }
+
+    .s1-choice-btn {
+      flex: 1 1 92px;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .s1-choice-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .s1-choice-btn.btn-asit { border-color: #f87171; background: rgba(220, 38, 38, 0.22); color: #fecaca; }
+    .s1-choice-btn.btn-asit:hover:not(:disabled) { background: #dc2626; color: #fff; }
+    .s1-choice-btn.btn-baz { border-color: #38bdf8; background: rgba(2, 132, 199, 0.22); color: #bae6fd; }
+    .s1-choice-btn.btn-baz:hover:not(:disabled) { background: #0284c7; color: #fff; }
+    .s1-choice-btn.btn-notr { border-color: #c084fc; background: rgba(124, 58, 237, 0.22); color: #e9d5ff; }
+    .s1-choice-btn.btn-notr:hover:not(:disabled) { background: #7c3aed; color: #fff; }
+    .s1-choice-btn.chosen-ok {
+      background: #16a34a !important;
+      border-color: #86efac !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+    }
+    .s1-choice-btn.chosen-wrong {
+      background: #991b1b !important;
+      border-color: #fca5a5 !important;
+      color: #ffffff !important;
+      animation: cardShake 0.42s ease-in-out;
+    }
+    .s1-choice-btn:disabled { opacity: 0.55; cursor: default; }
+    .s1-choice-btn.chosen-ok:disabled { opacity: 1; }
+
+    /* Aşama 2: Turnusol Şeritleri */
+    .litmus-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 5px 0 3px;
+      min-height: 54px;
+      align-items: flex-end;
+    }
+
+    .litmus-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px;
+      transition: transform 0.25s ease;
+    }
+
+    .litmus-btn:hover { transform: translateY(-2px); }
+
+    .litmus-strip {
+      width: 17px;
+      height: 44px;
+      border-radius: 4px;
+      border: 1.5px solid rgba(15, 23, 42, 0.24);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .litmus-strip.dipping {
+      transform: translateY(34px);
+    }
+
+    .litmus-top { flex: 1; }
+    .litmus-tip { flex: 1; transition: background-color 0.35s ease; }
+
+    .litmus-label {
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Aşama 3: Animasyonlu pH Probu ve 0-14 Cetveli */
+    .probe-stage {
+      position: relative;
+      width: 100%;
+      height: 82px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .probe-rod {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -44px);
+      width: 12px;
+      height: 58px;
+      background: linear-gradient(90deg, #334155, #64748b, #1e293b);
+      border-radius: 3px 3px 6px 6px;
+      border: 1px solid #0f172a;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .probe-rod::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 4px;
+      width: 3px;
+      height: 12px;
+      background: #0f172a;
+    }
+
+    .probe-rod::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      width: 6px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 6px #38bdf8;
+    }
+
+    .probe-rod.dipped {
+      transform: translate(-50%, 10px);
+    }
+
+    .ph-lcd-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #0f172a;
+      color: #fff;
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      margin-top: 6px;
+    }
+
+    .ph-lcd-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #4ade80;
+      background: #020617;
+      padding: 3px 10px;
+      border-radius: 6px;
+      border: 1.5px solid #334155;
+      min-width: 96px;
+      text-align: center;
+    }
+
+    .ph-tokens-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 4px;
+      align-items: center;
+      min-height: 34px;
+    }
+
+    .ph-token {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid var(--primary);
+      color: var(--primary-dark);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: grab;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+
+    .ph-token:hover { transform: translateY(-1px); background: #eff6ff; }
+    .ph-token.selected { background: var(--primary); color: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+    .ph-token.placed { opacity: 0.45; cursor: default; border-color: #16a34a; color: #166534; background: #f0fdf4; }
+
+    .ph-scale-grid {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 820px) {
+      .ph-scale-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .ph-slot {
+      border-radius: 7px;
+      border: 1.5px solid rgba(15, 23, 42, 0.18);
+      padding: 4px 2px;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ph-slot:hover { transform: translateY(-2px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14); }
+    .ph-slot.drag-over { outline: 3px dashed #0f172a; transform: scale(1.04); }
+    .ph-slot-num { font-size: 0.78rem; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+    .ph-slot-placed {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 4px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Aşama 4: Pipet ve Damla Animasyonu */
+    .pipette-stage {
+      position: relative;
+      height: 92px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .pipette-unit {
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 36px;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .pipette-unit.active { opacity: 1; }
+
+    .drop-dot {
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      width: 7px;
+      height: 10px;
+      margin-left: -3.5px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .drop-dot.falling {
+      animation: dropFall 0.38s ease-in forwards;
+    }
+
+    @keyframes dropFall {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      85% { transform: translateY(38px) scale(1); opacity: 1; }
+      100% { transform: translateY(44px) scale(1.4, 0.4); opacity: 0; }
+    }
+
+    .indicator-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .ind-btn {
+      padding: 5px 11px;
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .ind-btn.active {
+      background: var(--indigo);
+      border-color: #3730a3;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.26);
+    }
+
+    .cabbage-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 5px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+    }
+
+    .cabbage-chip {
+      padding: 3px 4px;
+      border-radius: 6px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .decision-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.74rem;
+    }
+
+    .decision-table th, .decision-table td {
+      border: 1px solid var(--border);
+      padding: 4px 7px;
+      text-align: left;
+    }
+
+    .decision-table th {
+      background: #f1f5f9;
+      font-weight: 800;
+    }
+
+    .decision-select {
+      width: 100%;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: #fff;
+    }
+
+    /* Aşama 5: Dökülme Animasyonu, Hata Uyarısı & Parlayan Şişeler */
+    .bottle-shelf {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding: 6px 8px;
+      background: #f1f5f9;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      align-items: center;
+    }
+
+    .bottle-chip {
+      padding: 5px 10px;
+      min-height: 32px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: grab;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .bottle-chip:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .bottle-chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24);
+    }
+
+    .bottle-chip.hint-glow {
+      border-color: #f59e0b !important;
+      background: #fef3c7 !important;
+      color: #92400e !important;
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65);
+      animation: bottleHintPulse 1s infinite;
+    }
+
+    @keyframes bottleHintPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); transform: scale(1); }
+      50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); transform: scale(1.05); }
+    }
+
+    .s5-banner {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      border: 2px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.3;
+    }
+
+    .s5-banner.is-error {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
+    .s5-banner.is-success {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .s5-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .s5-card.error-shake {
+      border-color: #dc2626 !important;
+      background: #fef2f2 !important;
+      animation: cardShake 0.44s ease-in-out;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .s5-x-overlay {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(220, 38, 38, 0.4);
+      z-index: 6;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .s5-pour-overlay {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 84px;
+      pointer-events: none;
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+    }
+
+    .s5-status-pill {
+      margin-top: 4px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1.24;
+    }
+
+    .s5-status-pill.ok {
+      background: #dcfce7;
+      border: 1.5px solid #22c55e;
+      color: #14532d;
+    }
+
+    .s5-status-pill.warn {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .s5-status-pill.err {
+      background: #fee2e2;
+      border: 1.5px solid #ef4444;
+      color: #991b1b;
+    }
+
+    .s5-status-pill.idle {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e40af;
+    }
+
+    /* Aşama 6: Gazete & Güvenlik Dedektifi */
+    .newspaper-card {
+      background: #fffbeb;
+      border: 2px solid #78350f;
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      margin-bottom: 7px;
+      box-shadow: inset 0 0 0 2px #fde68a;
+    }
+
+    .newspaper-head {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #7f1d1d;
+      border-bottom: 1.5px solid #92400e;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .s6-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .s6-grid { grid-template-columns: 1fr; }
+    }
+
+    .chlorine-alarm {
+      animation: alarmBlink 0.75s infinite alternate;
+    }
+
+    @keyframes alarmBlink {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); border-color: #dc2626; }
+      100% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.08); border-color: #facc15; }
+    }
+
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    @media (max-width: 780px) {
+      .safety-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .safety-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .safety-card.checked {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    /* Aşama 7: Elektrik Devresi Sürükle-Bırak Alanı */
+    .circuit-stage {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border: 2.5px dashed #38bdf8;
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      margin-bottom: 7px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .circuit-stage.drag-over {
+      border-color: #4ade80;
+      background: linear-gradient(180deg, #064e3b 0%, #0f172a 100%);
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+    }
+
+    /* Aşama 8: Gizemli Kaplar */
+    .tool-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      padding: 5px 11px;
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tool-btn.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    /* Aşama 9: Nötralleşme & Canlı Grafik */
+    .s9-layout {
+      display: grid;
+      grid-template-columns: minmax(250px, 1fr) minmax(280px, 1.25fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .s9-layout { grid-template-columns: 1fr; }
+    }
+
+    .s9-box {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Aşama 10: Asit Yağmurları */
+    .eco-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 840px) {
+      .eco-grid { grid-template-columns: 1fr; }
+    }
+
+    .eco-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+    }
+
+    .sol-toggles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    @media (max-width: 820px) {
+      .sol-toggles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .sol-toggle {
+      padding: 6px 8px;
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .sol-toggle.active {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
+    }
+
+    /* ==========================================================================
+       5. AÇILIR PENCERELER (TGA TAHMİN / AÇIKLAMA / RAPOR / SIFIRLAMA)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      width: min(94vw, 560px);
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.93); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1.5px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover { background: #e2e8f0; }
+
+    .tga-note {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 11px;
+    }
+
+    .quiz-q {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 11px;
+      line-height: 1.4;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 10px 13px;
+      min-height: 42px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .quiz-opt.selected-predict {
+      border-color: var(--primary);
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .quiz-opt.opt-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .quiz-opt.opt-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Toast Bildirimi */
+    .toast-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      width: min(92vw, 480px);
+    }
+
+    .toast-msg {
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #334155;
+      text-align: center;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .toast-msg.ok { background: #15803d; border-color: #4ade80; }
+    .toast-msg.warn { background: #b45309; border-color: #fbbf24; }
+    .toast-msg.err { background: #b91c1c; border-color: #f87171; }
+
+    /* ==========================================================================
+       6. ALT BİLGİ (FOOTER)
+       ========================================================================== */
+    .lab-footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 6px 12px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+
+    .lab-footer strong.author-hl {
+      color: #0f172a;
+      font-weight: 900;
+    }
+
+    .lab-footer strong.gemini-hl {
+      color: #2563eb;
+      font-weight: 900;
+    }
+
+    .lab-footer a {
+      color: #2563eb;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    @media print {
+      .topbar, .main-container, .lab-footer, .toast-wrap { display: none !important; }
+      #reportModal { position: static; background: #fff; display: block !important; padding: 0; }
+      #reportModal .modal-box { box-shadow: none; border: none; max-height: none; width: 100%; }
+      #reportModal .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ÜST KONTROL ÇUBUĞU
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6"></path>
+              <path d="M10 3v6.5L5.2 17.8A2 2 0 0 0 6.9 21h10.2a2 2 0 0 0 1.7-3.2L14 9.5V3"></path>
+              <path d="M7.5 15h9"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Asitler ve Bazlar Sanal Laboratuvarı</h1>
+            <p>MEB 8. Sınıf LGS • F.8.4.4 • TGA (Tahmin – Gözlem – Açıklama)</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <span class="stat-pill" id="scorePill">⭐ 0 Puan • 🏅 0/10</span>
+          <button type="button" class="ctrl-btn sound-on" id="soundBtn" title="Ses Efektlerini Aç/Kapat">🔊 Ses Açık</button>
+          <button type="button" class="ctrl-btn report-btn" id="openReportBtn" title="Uzman Raporu">📜 Rapor</button>
+          <button type="button" class="ctrl-btn danger-btn" id="openResetBtn" title="Tüm İlerlemeyi Sıfırla">↺ Sıfırla</button>
+        </div>
+      </div>
+
+      <nav class="stage-nav" id="stageNav" aria-label="10 Deney Aşaması"></nav>
+
+      <div class="progress-row">
+        <span class="progress-label">İlerleme</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-pct" id="progressPct">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       ANA DENEY ALANI
+       ======================================================================== -->
+  <main class="main-container" id="appRoot"></main>
+
+  <!-- ========================================================================
+       ALT BİLGİ
+       ======================================================================== -->
+  <footer class="lab-footer">
+    Bu simülasyon <strong class="author-hl">Ersin ÇOLAK</strong> tarafından <strong class="gemini-hl">GEMİNİ</strong> yardımıyla tasarlanmıştır.
+    İletişim: <a href="mailto:ersin1905@gmail.com">ersin1905@gmail.com</a>
+  </footer>
+
+  <!-- TOAST BİLDİRİM KONTEYNERİ -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- ========================================================================
+       MODAL 1: TGA TAHMİN (T) & AÇIKLAMA (A) AÇILIR PENCERESİ
+       ======================================================================== -->
+  <div class="modal-backdrop" id="tgaModal" role="dialog" aria-modal="true">
+    <div class="modal-box" id="tgaModalBody"></div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: FİNAL LABORATUVAR UZMAN RAPORU
+       ======================================================================== -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true">
+    <div class="modal-box" id="reportModalBody"></div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: ÖZEL SIFIRLAMA ONAY PENCERESİ (confirm() KULLANILMAZ)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:1rem; font-weight:900; color:#991b1b;">⚠️ Laboratuvarı Sıfırla</h3>
+          <p style="font-size:0.78rem; color:#475569; margin-top:2px;">Tüm aşamalardaki ilerlemen, rozetlerin ve puanın silinecek.</p>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('resetModal')">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:#334155;">Baştan başlamak istediğine emin misin?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('resetModal')">Vazgeç</button>
+        <button type="button" class="btn btn-danger" onclick="confirmFullReset()">Evet, Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       UYGULAMA JAVASCRIPT MOTORU (TEK DOSYA, TAM ÇALIŞIR)
+       ======================================================================== -->
+  <script>
+    'use strict';
+
+    /* ========================================================================
+       1. STANDART 5 SULU ÇÖZELTİ VERİLERİ
+       ======================================================================== */
+    const SOLUTIONS = [
+      {
+        id: 'hcl',
+        formula: 'HCl',
+        title: 'HCl Sulu Çözeltisi',
+        daily: 'Hidroklorik Asit • Tuz Ruhu',
+        type: 'asit',
+        ph: 1,
+        hCount: 8,
+        ohCount: 1,
+        isNH3: false,
+        cabbageColor: '#DC2626',
+        cabbageLabel: 'Kırmızı',
+        phenolColor: '#e2e8f0',
+        phenolLabel: 'Renksiz',
+        methylColor: '#EF4444',
+        methylLabel: 'Kırmızı',
+        conductivity: 'bright'
+      },
+      {
+        id: 'h2so4',
+        formula: 'H₂SO₄',
+        title: 'H₂SO₄ Sulu Çözeltisi',
+        daily: 'Sülfürik Asit • Zaç Yağı, Akü Sıvısı',
+        type: 'asit',
+        ph: 0,
+        hCount: 10,
+        ohCount: 1,
+        isNH3: false,
+        cabbageColor: '#B91C1C',
+        cabbageLabel: 'Koyu Kırmızı',
+        phenolColor: '#e2e8f0',
+        phenolLabel: 'Renksiz',
+        methylColor: '#EF4444',
+        methylLabel: 'Kırmızı',
+        conductivity: 'bright'
+      },
+      {
+        id: 'naoh',
+        formula: 'NaOH',
+        title: 'NaOH Sulu Çözeltisi',
+        daily: 'Sud Kostik • Lavabo Açıcı (Sabun yapımında)',
+        type: 'baz',
+        ph: 14,
+        hCount: 1,
+        ohCount: 9,
+        isNH3: false,
+        cabbageColor: '#EAB308',
+        cabbageLabel: 'Sarı',
+        phenolColor: '#EC4899',
+        phenolLabel: 'Pembe / Fuşya',
+        methylColor: '#FACC15',
+        methylLabel: 'Sarı',
+        conductivity: 'bright'
+      },
+      {
+        id: 'nh3',
+        formula: 'NH₃',
+        title: 'NH₃ Sulu Çözeltisi',
+        daily: 'Amonyak • Yüzey Temizleyici',
+        type: 'baz',
+        ph: 11,
+        hCount: 2,
+        ohCount: 6,
+        isNH3: true,
+        cabbageColor: '#0D9488',
+        cabbageLabel: 'Yeşil / Mavi-Yeşil',
+        phenolColor: '#EC4899',
+        phenolLabel: 'Pembe / Fuşya',
+        methylColor: '#FACC15',
+        methylLabel: 'Sarı',
+        conductivity: 'dim'
+      },
+      {
+        id: 'nacl',
+        formula: 'NaCl',
+        title: 'NaCl Sulu Çözeltisi',
+        daily: 'Sodyum Klorür • Tuzlu Su',
+        type: 'notr',
+        ph: 7,
+        hCount: 5,
+        ohCount: 5,
+        isNH3: false,
+        cabbageColor: '#7B2CBF',
+        cabbageLabel: 'Mor (Değişmez)',
+        phenolColor: '#e2e8f0',
+        phenolLabel: 'Renksiz',
+        methylColor: '#FACC15',
+        methylLabel: 'Sarı',
+        conductivity: 'bright'
+      }
+    ];
+
+    const PH_COLORS = [
+      '#b91c1c', '#dc2626', '#ea580c', '#f97316', '#f59e0b',
+      '#eab308', '#84cc16', '#16a34a', '#14b8a6', '#06b6d4',
+      '#0284c7', '#2563eb', '#4f46e5', '#7c3aed', '#6b21a8'
+    ];
+
+    /* ========================================================================
+       2. 10 AŞAMA TGA (SADE TAHMİN + LGS AÇIKLAMA) TANIMLARI
+       ======================================================================== */
+    const STAGES = [
+      {
+        id: 1,
+        short: 'İyonlar',
+        title: '1. Aşama: İyonları Keşfet',
+        kazanim: 'F.8.4.4.1',
+        badge: 'İyon Kaşifi',
+        desc: '5 sulu çözeltiye mikroskopla bak; H⁺ ve OH⁻ iyonlarını sayıp her maddenin Asit, Baz veya Nötr olduğuna kendin karar ver.',
+        predict: {
+          q: 'Mutfaktaki tuzlu su, limon benzeri temizleyiciler ve sabunlu sular dışarıdan hep renksiz sıvı gibi görünür. Çok güçlü bir mikroskopla içlerine baksaydık sence ne görürdük?',
+          options: [
+            'Hepsinin içi tamamen aynı taneciklerle dolu olurdu.',
+            'Farklı maddelerin içinde farklı tür ve sayılarda tanecikler olurdu.',
+            'Sıvıların içinde hiç tanecik görülmezdi.'
+          ]
+        },
+        explain: {
+          q: 'Deneyde gözlemlediğin H⁺ ve OH⁻ iyonlarına göre aşağıdaki çıkarımlardan hangisi doğrudur?',
+          options: [
+            'Sulu çözeltisinde H⁺ fazla olan asit, OH⁻ fazla olan baz, eşit olan nötrdür; NH₃ formülünde OH olmasa da suda OH⁻ oluşturduğu için bazdır.',
+            'Formülünde OH yazmayan hiçbir madde baz olamaz; bu yüzden amonyak (NH₃) asittir.',
+            'Tuzlu suda (NaCl) hiç iyon bulunmadığı için nötr kabul edilir.'
+          ],
+          correct: 0,
+          feedback: [
+            'Harika! Sulu çözeltide H⁺ > OH⁻ ise asit, OH⁻ > H⁺ ise baz, H⁺ = OH⁻ ise nötrdür. NH₃ LGS’nin en önemli baz istisnasıdır!',
+            'Dikkat! Mikroskopta NH₃ kabında OH⁻ iyonlarının fazla olduğunu gördük; formülde OH yazmasa bile suda OH⁻ oluşturduğu için bazdır.',
+            'Tuzlu suda H⁺ ve OH⁻ sayıları sıfır değil, birbirine eşittir (5 H⁺ = 5 OH⁻).'
+          ]
+        }
+      },
+      {
+        id: 2,
+        short: 'Turnusol',
+        title: '2. Aşama: Turnusol Kağıdı Testi',
+        kazanim: 'F.8.4.4.1',
+        badge: 'Turnusol Ustası',
+        desc: '5 kabın üzerindeki kırmızı, mavi ve nötr turnusol kağıtlarına tıkla; batırıp çıkararak renk değişimlerini gözlemle.',
+        predict: {
+          q: 'Özel bir test kağıdını önce tuz ruhu, sonra sabunlu su, sonra da tuzlu suya batırsak sence ne olur?',
+          options: [
+            'Kağıt sadece ıslanır, hiçbir kapta rengi değişmez.',
+            'Bazı kaplarda kağıdın rengi değişir, bazılarında ise aynı kalır.',
+            'Bütün kaplarda kağıt tamamen eriyip kaybolur.'
+          ]
+        },
+        explain: {
+          q: 'Turnusol kağıdı deneyine göre hangi eşleştirme tamamen doğrudur?',
+          options: [
+            'Asitler kırmızı turnusolu maviye, bazlar mavi turnusolu kırmızıya çevirir.',
+            'Asitler mavi ve nötr turnusolu kırmızıya, bazlar kırmızı ve nötr turnusolu maviye çevirir; nötr maddeler renk değiştirmez.',
+            'Tuzlu su (NaCl) hem kırmızı hem mavi turnusolun rengini mora çevirir.'
+          ],
+          correct: 1,
+          feedback: [
+            'Ters oldu! Akılda kalıcı ipucu: "Anne Kızartır (Asit → Kırmızı), Baba Morartır/Mavileştirir (Baz → Mavi)".',
+            'Mükemmel! Asitler kırmızıya, bazlar maviye çevirir; nötr maddelerde hiçbir turnusol renk değiştirmez.',
+            'Nötr maddeler (tuzlu su gibi) hiçbir turnusol kağıdının rengini değiştirmez.'
+          ]
+        }
+      },
+      {
+        id: 3,
+        short: 'pH Ölçeği',
+        title: '3. Aşama: pH Ölçeği ve İyon İlişkisi',
+        kazanim: 'F.8.4.4.4',
+        badge: 'pH Ölçüm Uzmanı',
+        desc: 'Dijital pH probunu her kaba daldırıp ölç, ardından 5 maddeyi sürükle-bırak (veya tıkla-yerleştir) ile 0–14 pH cetveline yerleştir.',
+        predict: {
+          q: 'Sıvıların ne kadar güçlü asit ya da baz olduğunu gösteren bir ölçüm cihazımız olsa, sence bu cihaz tüm asitler için aynı sayıyı mı gösterir?',
+          options: [
+            'Evet, bütün asitler her zaman tek bir sayı gösterir.',
+            'Hayır, maddelerin kuvvetine göre 0’dan 14’e kadar farklı sayılar gösterebilir.',
+            'Sadece sıcak sıvıları ölçebilir, soğuk sıvıları ölçemez.'
+          ]
+        },
+        explain: {
+          q: '0–14 pH cetvelindeki ölçümlerine göre aşağıdakilerden hangisi kesinlikle doğrudur?',
+          options: [
+            'pH değeri 7’den küçük olanlar asit (0’a yaklaştıkça kuvvetlenir), 7 olanlar nötr, 7’den büyük olanlar bazdır (14’e yaklaştıkça kuvvetlenir).',
+            'pH değeri 7’den büyük olan maddeler kuvvetli asittir.',
+            'pH 11 olan NH₃, pH 14 olan NaOH’tan daha kuvvetli bir bazdır.'
+          ],
+          correct: 0,
+          feedback: [
+            'Harika çıkarım! 0–7 arası asit (0’a yakın en kuvvetli), 7 nötr, 7–14 arası bazdır (14’e yakın en kuvvetli).',
+            'pH > 7 olan bölge bazik bölgedir; asitler pH < 7 aralığında yer alır.',
+            'Bazlarda pH 14’e yaklaştıkça bazlık kuvveti artar; bu yüzden NaOH (14), NH₃’ten (11) daha kuvvetli bazdır.'
+          ]
+        }
+      },
+      {
+        id: 4,
+        short: 'Ayraçlar',
+        title: '4. Aşama: Ayraç Laboratuvarı',
+        kazanim: 'F.8.4.4.3',
+        badge: 'Ayraç Dedektifi',
+        desc: 'Kırmızı lahana suyu, fenolftalein ve metil oranjı pipetle damlat; renk değişimlerine bakarak her ayracın hangi maddeyi ayırt ettiğini bul.',
+        predict: {
+          q: 'Salataya koyduğumuz mor (kırmızı) lahananın suyunun üzerine limon sıktığımızda renginin pembeye/kırmızıya döndüğünü fark ettin mi? Sabunlu su damlatsak sence ne olur?',
+          options: [
+            'Yine kırmızıya döner, hiçbir fark olmaz.',
+            'Farklı bir renge (yeşil veya sarıya) dönüşerek ayırt etmemizi sağlayabilir.',
+            'Lahana suyu tamamen şeffaf suya dönüşür.'
+          ]
+        },
+        explain: {
+          q: 'Üç ayraçla yaptığın gözlemlere göre hangi ayraç sadece BAZI, hangisi sadece ASİDİ kesin ayırt eder?',
+          options: [
+            'Fenolftalein sadece bazı (pembe), Metil Oranj sadece asidi (kırmızı) kesin ayırt eder; Kırmızı Lahana Suyu üçünü de ayırt eder.',
+            'Fenolftalein asitleri kırmızıya boyadığı için sadece asidi ayırt eder.',
+            'Metil Oranj bazlarda mor renk verdiği için üç maddeyi de ayırt eder.'
+          ],
+          correct: 0,
+          feedback: [
+            'LGS’nin en seçici bilgisini yakaladın! Fenolftalein asit ve nötrde renksizdir (sadece bazı ayırır); Metil Oranj nötr ve bazda sarıdır (sadece asidi ayırır); Kırmızı lahana suyu hepsinde farklı renk verir.',
+            'Fenolftalein asitte de nötrde de renksiz kalır; sadece bazda pembe olur.',
+            'Metil oranj nötrde (pH 7) ve bazda sarı, sadece asitte kırmızı renk verir.'
+          ]
+        }
+      },
+      {
+        id: 5,
+        short: 'Maddelere Etki',
+        title: '5. Aşama: Maddeler Üzerindeki Etkileri',
+        kazanim: 'F.8.4.4.5',
+        badge: 'Malzeme Koruyucusu',
+        desc: 'Raftan şişe seçip metal, mermer, bulaşık süngeri, cam ve plastik üzerine dökerek hangi maddenin neye zarar verdiğini keşfet.',
+        predict: {
+          q: 'Mutfakta mermer tezgahın üzerinde limon kestiğimizde ya da güçlü temizleyiciler kullandığımızda sence tüm yüzeyler (metal, mermer, cam, plastik) aynı şekilde mi etkilenir?',
+          options: [
+            'Evet, hepsi aynı anda eriyip delinir.',
+            'Hayır, bazı yüzeyler aşınıp zarar görürken plastik gibi bazıları hiç etkilenmez.',
+            'Hiçbir temizleyici katı maddelere zarar veremez.'
+          ]
+        },
+        explain: {
+          q: '5. aşamadaki deney sonuçlarına göre asit ve bazların saklanması ve etkileri için hangi ifade doğrudur?',
+          options: [
+            'Asitler metal kaplarda, bazlar cam şişelerde en güvenli şekilde saklanır.',
+            'Asitler metal ve mermeri aşındırır (metalde H₂, mermerde CO₂ gazı çıkar); bazlar zamanla camı matlaştırır; hem asitler hem bazlar plastik kaplarda güvenle saklanabilir.',
+            'Tuzlu su tüm metalleri ve mermeri hızlıca aşındırır.'
+          ],
+          correct: 1,
+          feedback: [
+            'Tam tersi! Asitler metalleri aşındırır, bazlar ise zamanla camı çizip matlaştırır.',
+            'Harika! Asitler metal/mermere, kuvvetli bazlar cama zarar verir; plastik kaplar her ikisinden de etkilenmediği için saklamada kullanılır.',
+            'Tuzlu su nötrdür; metal, mermer, cam ve plastik üzerinde aşındırıcı etki yapmadı.'
+          ]
+        }
+      },
+      {
+        id: 6,
+        short: 'Güvenlik',
+        title: '6. Aşama: Temizlik Dedektifi ve Güvenlik',
+        kazanim: 'F.8.4.4.6',
+        badge: 'Güvenlik Dedektifi',
+        desc: 'Gazete haberindeki olayı laboratuvarda çöz; tuz ruhu ile çamaşır suyunu ölçüp karıştırarak tehlikeyi ve tedbirleri keşfet.',
+        predict: {
+          q: 'Daha iyi temizlik yapmak için iki farklı banyo temizleyicisini aynı kovada karıştırmak sence iyi bir fikir midir?',
+          options: [
+            'Evet, iki temizleyici birleşince daha hızlı ve güvenli temizlik yapar.',
+            'Hayır, birbirleriyle tepkimeye girip nefes almayı zorlaştıran tehlikeli gazlar çıkarabilirler.',
+            'Sadece köpük miktarı artar, başka bir şey olmaz.'
+          ]
+        },
+        explain: {
+          q: 'Gazete haberindeki temizlik kazasının bilimsel nedeni ve alınması gereken en temel tedbir nedir?',
+          options: [
+            'Asidik tuz ruhu (HCl) ile bazik çamaşır suyu (NaClO) karışınca zehirli Klor gazı (Cl₂) açığa çıkar; evde temizlik malzemeleri asla karıştırılmamalı, eldiven/maske takılıp ortam havalandırılmalıdır.',
+            'İki sıvı karışınca su donduğu için kaza meydana gelmiştir.',
+            'Kapı kapalı olmasa bile tuz ruhu ve çamaşır suyunu karıştırmak zararsızdır.'
+          ],
+          correct: 0,
+          feedback: [
+            'Dedektif gibi çözdün! Tuz ruhu + çamaşır suyu karışımı ölümcül Cl₂ gazı çıkarır. Temizlik maddeleri asla karıştırılmamalıdır!',
+            'Karışımda donma değil, zehirli sarı-yeşil klor gazı (Cl₂) çıkışı gerçekleşti.',
+            'Açık havada bile bu iki maddeyi karıştırmak son derece tehlikelidir; kesinlikle karıştırılmamalıdır.'
+          ]
+        }
+      },
+      {
+        id: 7,
+        short: 'İletkenlik',
+        title: '7. Aşama: Elektriksel İletkenlik Testi',
+        kazanim: 'F.8.4.4.1',
+        badge: 'Devre Mühendisi',
+        desc: 'Kapları elektrik devresine sürükleyip bırakarak (veya tıklayarak) hangi sıvıların ampulü yaktığını saf su ile karşılaştır.',
+        predict: {
+          q: 'Pilli bir ampul devresinin uçlarını farklı sıvılara (saf su, tuzlu su, asit ve baz çözeltileri) daldırsak sence ampul hepsinde yanar mı?',
+          options: [
+            'Bütün sıvılar suyu içerdiği için ampul hepsinde aynı parlaklıkta yanar.',
+            'Saf suda ampul yanmayabilir; içinde çözünmüş tanecikler olan sıvılarda ise ampul yanabilir.',
+            'Sıvılar elektriği hiç iletmez, ampul hiçbirinde yanmaz.'
+          ]
+        },
+        explain: {
+          q: '6 kapla yaptığın elektrik devresi deneyinden hangi ortak sonuca ulaşılır?',
+          options: [
+            'Asit, baz ve tuzların sulu çözeltileri serbest iyon içerdikleri için elektrik akımını iletir; serbest iyon içermeyen saf su elektriği iletmez.',
+            'Sadece asitler elektriği iletir, bazlar ve tuzlu su iletmez.',
+            'Saf su en parlak ampul ışığını veren en iyi iletkendir.'
+          ],
+          correct: 0,
+          feedback: [
+            'Süper! Asit, baz ve tuz çözeltilerinin ortak özelliği sulu çözeltilerinde iyon oluşturup elektriği iletmeleridir. Saf su ise iletmez!',
+            'Deneyde NaOH, NH₃ ve NaCl kaplarında da ampulün yandığını gördük.',
+            'Kontrol kabımız olan saf suda (H₂O) serbest iyon olmadığı için ampul hiç yanmadı.'
+          ]
+        }
+      },
+      {
+        id: 8,
+        short: 'Günlük Yaşam',
+        title: '8. Aşama: Günlük Yaşam ve Gizemli Kaplar',
+        kazanim: 'F.8.4.4.2',
+        badge: 'Günlük Yaşam Uzmanı',
+        desc: 'Etiketleri silinmiş 6 günlük yaşam maddesini laboratuvar araçlarıyla test et ve doğru isimleriyle eşleştir.',
+        predict: {
+          q: 'Limon, çilek, yoğurt gibi ekşi gıdalar ile sabun, diş macunu gibi kaygan temizlik ürünleri sence aynı kimyasal grupta mı yer alır?',
+          options: [
+            'Hayır, ekşi gıdalar bir grupta (asit), acı ve ele kayganlık veren ürünler diğer grupta (baz) yer alır.',
+            'Evet, günlük hayattaki bütün ürünler nötrdür.',
+            'Sabun ve diş macunu ekşi olduğu için limonla aynı gruptadır.'
+          ]
+        },
+        explain: {
+          q: 'Günlük yaşam örnekleri ve güvenlik kuralları için hangi ifade doğrudur?',
+          options: [
+            'Limon, çilek ve yoğurt asit (ekşi); diş macunu, kabartma tozu ve sabun bazdır (acı/kaygan); ancak laboratuvar ve temizlik kimyasallarının tadına asla bakılmaz.',
+            'Bir kimyasalın asit mi baz mı olduğunu anlamak için her zaman tadına bakılmalıdır.',
+            'Diş macunu asidik olduğu için dişleri korur.'
+          ],
+          correct: 0,
+          feedback: [
+            'Harika! Asitli gıdalar ekşi, bazik ürünler acı ve ele kaygandır; ama kimyasalları ayırt etmek için asla tatma/dokunma değil, pH metre veya ayraç kullanılır.',
+            'Laboratuvar ve temizlik kimyasallarının tadına bakmak hayati tehlike taşır!',
+            'Diş macunu baziktir; ağızdaki asitleri nötrleyerek diş çürümesini önler.'
+          ]
+        }
+      },
+      {
+        id: 9,
+        short: 'Nötralleşme',
+        title: '9. Aşama: Nötralleşme ve Canlı pH Grafiği',
+        kazanim: 'F.8.4.4.4',
+        badge: 'Grafik Analisti',
+        desc: 'Kuvvetli asit (pH 0) ile kuvvetli bazı (pH 14) iki farklı senaryoda karıştır ve canlı pH grafiğindeki değişimi izle.',
+        predict: {
+          q: 'Çok kuvvetli bir asidin üzerine yavaş yavaş kuvvetli bir baz damlatmaya başlarsak, kaptaki sıvının özelliği sence nasıl değişir?',
+          options: [
+            'Asitlik daha da güçlenir ve hiç azalmaz.',
+            'Asitlik etkisi yavaş yavaş azalır, tam dengelendiğinde nötrleşir; eklemeye devam edersek bazik olur.',
+            'Kaptaki sıvı aniden katı metale dönüşür.'
+          ]
+        },
+        explain: {
+          q: 'Kuvvetli asit (pH 0) üzerine kuvvetli baz (pH 14) eklendiğindeki pH grafiği için hangisi doğrudur?',
+          options: [
+            'pH 0’dan artarak eşdeğer miktarda pH 7’ye ulaşır (tam nötralleşme: tuz + su); ekleme durursa 7’de sabit kalır, baz eklemeye devam edilirse 7’yi geçer.',
+            'Baz ekledikçe pH her zaman 7’de kilitlenir, ne kadar baz eklersen ekle 7’yi asla geçmez.',
+            'Bazın üzerine asit eklendiğinde pH 14’ten 20’ye doğru yükselir.'
+          ],
+          correct: 0,
+          feedback: [
+            'LGS grafik sorularını tamamen kavradın! Eşdeğer eklemede pH 7’de tam nötralleşme olur; eklemeye devam edilirse grafik 7’yi aşar.',
+            'Ekleme durursa pH 7’de kalır; ancak fazla baz eklemeye devam edersen çözelti bazikleşir ve pH 7’yi geçer.',
+            'pH ölçeği 0–14 arasındadır; bazın üzerine asit eklendikçe pH 14’ten 7’ye ve devamında 0’a doğru azalır.'
+          ]
+        }
+      },
+      {
+        id: 10,
+        short: 'Asit Yağmuru',
+        title: '10. Aşama: Asit Yağmurları ve Çözüm Önerileri',
+        kazanim: 'F.8.4.4.7',
+        badge: 'Doğa Koruyucusu',
+        desc: 'Fosil yakıtlı bölge ile temiz doğa gölünü karşılaştır; çözüm butonlarını açarak göl pH grafiğini ve canlıları kurtar.',
+        predict: {
+          q: 'Fabrika bacalarından ve araba egzozlarından çıkan dumanlar bulutlara karıştığında, yağan yağmur sence göldeki balıkları ve ormanları etkiler mi?',
+          options: [
+            'Hayır, yağmur suyu gökyüzünde her zaman kendi kendine temizlenir.',
+            'Evet, zararlı gazlar yağmuru asidik hale getirip balıklara, ağaçlara ve taş yapılara zarar verebilir.',
+            'Sadece arabaların rengini değiştirir, canlıları etkilemez.'
+          ]
+        },
+        explain: {
+          q: 'Asit yağmurlarının (pH < 5,6) oluşumu, etkileri ve önlenmesi için hangi ifade tamamen doğrudur?',
+          options: [
+            'Fosil yakıtlardan çıkan CO₂, SO₂ ve NO₂ gazları su buharıyla birleşip asit yağmuru oluşturur; göl pH’ını düşürüp canlılara/mermere zarar verir. Filtre, elektrikli araç, ağaçlandırma ve yenilenebilir enerji çözüm sağlar.',
+            'Asit yağmurları yalnızca ormanların çoğalması nedeniyle oluşur.',
+            'Göl pH’ının 7,2’den 4,2’ye düşmesi balıkların daha uzun yaşamasını sağlar.'
+          ],
+          correct: 0,
+          feedback: [
+            'Tebrikler! Tüm 10 aşamayı başarıyla tamamlayarak LGS Asitler ve Bazlar Uzmanı oldun!',
+            'Ormanlar asit yağmuru oluşturmaz; tam tersine havadaki CO₂’yi azaltarak doğayı korur.',
+            'Göl pH’ı düştükçe (asitlik arttıkça) su canlılarının yaşamı tehlikeye girer.'
+          ]
+        }
+      }
+    ];
+
+    /* ========================================================================
+       3. WEB AUDIO API SES MOTORU (HARİCİ SES DOSYASI YOK)
+       ======================================================================== */
+    const SoundFX = {
+      ctx: null,
+      init() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+      tone(freq, dur = 0.12, type = 'sine', vol = 0.12, delay = 0) {
+        if (!state.soundOn) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      },
+      click() { this.tone(540, 0.055, 'triangle', 0.08); },
+      probeBeep() {
+        this.tone(660, 0.07, 'sine', 0.09, 0);
+        this.tone(880, 0.09, 'sine', 0.09, 0.08);
+      },
+      drop() {
+        if (!state.soundOn) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.085);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } catch (e) {}
+      },
+      pour() {
+        if (!state.soundOn) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const len = Math.floor(this.ctx.sampleRate * 0.34);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'bandpass';
+          flt.frequency.value = 1200;
+          const gain = this.ctx.createGain();
+          gain.gain.value = 0.14;
+          src.connect(flt);
+          flt.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start();
+        } catch (e) {}
+      },
+      bubble() {
+        for (let i = 0; i < 6; i++) {
+          this.tone(360 + Math.random() * 520, 0.07, 'sine', 0.075, i * 0.075);
+        }
+      },
+      success() {
+        this.tone(523.25, 0.12, 'sine', 0.12, 0);
+        this.tone(659.25, 0.12, 'sine', 0.12, 0.09);
+        this.tone(783.99, 0.22, 'sine', 0.14, 0.18);
+      },
+      error() {
+        this.tone(240, 0.15, 'sawtooth', 0.09, 0);
+        this.tone(175, 0.22, 'sawtooth', 0.09, 0.12);
+      },
+      alarm() {
+        this.tone(820, 0.16, 'square', 0.08, 0);
+        this.tone(540, 0.16, 'square', 0.08, 0.18);
+        this.tone(820, 0.16, 'square', 0.08, 0.36);
+      }
+    };
+
+    /* ========================================================================
+       4. UYGULAMA DURUMU (LOCALSTORAGE + GÜVENLİ VARSAYILANLAR)
+       ======================================================================== */
+    const STORAGE_KEY = 'lgs_asit_baz_lab_v3';
+
+    function getDefaultState() {
+      return {
+        currentStage: 1,
+        maxUnlocked: 1,
+        score: 0,
+        soundOn: true,
+        studentName: '',
+        predictions: {},
+        obsDone: {},
+        completed: {},
+        explainAnswers: {},
+        s1: { viewed: {}, classified: {}, activeId: null, feedback: null, wrongChoice: null },
+        s2: { tested: {}, lastMsg: '' },
+        s3: { measured: {}, dippingId: null, activePh: null, activeName: '', selectedToken: null, placed: {} },
+        s4: { activeInd: 'cabbage', testedCaps: { cabbage: {}, phenol: {}, methyl: {} }, decisions: { cabbage: '', phenol: '', methyl: '' }, tableSolved: false, tableMsg: '' },
+        s5: { selectedBottle: 'hcl', done: { metal: false, marble: false, sponge: false, glassPoured: false, glassAged: false, plasticAcid: false, plasticBase: false, plasticSalt: false }, banner: { type: 'info', text: '1. Adım: Raftan HCl (Tuz Ruhu) seçili! Metal Parçaları kabına tıkla veya sürükle.' }, hintBottle: null, errorCard: null, pouringCard: null, pourColor: '#93c5fd' },
+        s6: { hclPoured: false, hclType: '', bleachPoured: false, bleachType: '', mixed: false, safetyChecked: {} },
+        s7: { activeId: null, tested: {} },
+        s8: { activeTool: 'ph', tested: {}, solved: {}, selectedId: null },
+        s9: { scenario: 'A', stepsA: 0, stepsB: 0, doneA: false, doneB: false },
+        s10: { filters: false, electric: false, forest: false, renewable: false }
+      };
+    }
+
+    function deepMergeDefaults(def, saved) {
+      if (!saved || typeof saved !== 'object') return def;
+      const out = Array.isArray(def) ? [...def] : { ...def };
+      for (const k of Object.keys(def)) {
+        if (saved[k] !== undefined && saved[k] !== null) {
+          if (typeof def[k] === 'object' && !Array.isArray(def[k]) && typeof saved[k] === 'object' && !Array.isArray(saved[k])) {
+            out[k] = deepMergeDefaults(def[k], saved[k]);
+          } else {
+            out[k] = saved[k];
+          }
+        }
+      }
+      return out;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return deepMergeDefaults(getDefaultState(), parsed);
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = `toast-msg ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.28s ease';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.remove('open');
+    }
+
+    /* ========================================================================
+       5. YARDIMCI SVG BEHER ÇİZİCİ
+       ======================================================================== */
+    function renderBeakerSVG(liquidColor, labelText, idPrefix = '') {
+      const liqId = idPrefix ? `id="${idPrefix}_liq"` : '';
+      return `
+        <svg viewBox="0 0 100 84" style="width:74px; height:64px; margin:2px auto; display:block;" aria-hidden="true">
+          <defs>
+            <linearGradient id="bgGlass" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+              <stop offset="30%" stop-color="#e0f2fe" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.28" />
+            </linearGradient>
+          </defs>
+          <path ${liqId} d="M21 36 L79 36 L77 73 Q76 78 70 78 L30 78 Q24 78 23 73 Z" fill="${liquidColor}" style="transition:fill 0.45s ease;" />
+          <ellipse cx="50" cy="36" rx="29" ry="4" fill="${liquidColor}" opacity="0.82" style="transition:fill 0.45s ease;" />
+          <path d="M16 14 L21 14 L23 73 Q24 79 30 79 L70 79 Q76 79 77 73 L79 14 L84 14" fill="url(#bgGlass)" stroke="#475569" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+          <line x1="27" y1="22" x2="27" y2="68" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+          <text x="50" y="61" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="900" style="paint-order:stroke; stroke:#ffffff; stroke-width:2.6px;">${labelText}</text>
+        </svg>
+      `;
+    }
+
+    /* ========================================================================
+       6. ÜST BAR, NAVİGASYON VE ANA RENDER
+       ======================================================================== */
+    function updateHeaderUI() {
+      const doneCount = Object.keys(state.completed).filter(k => state.completed[k]).length;
+      const pct = Math.round((doneCount / STAGES.length) * 100);
+      const pill = document.getElementById('scorePill');
+      if (pill) pill.textContent = `⭐ ${state.score} Puan • 🏅 ${doneCount}/10`;
+      const fill = document.getElementById('progressFill');
+      if (fill) fill.style.width = `${pct}%`;
+      const pctEl = document.getElementById('progressPct');
+      if (pctEl) pctEl.textContent = `${pct}%`;
+
+      const soundBtn = document.getElementById('soundBtn');
+      if (soundBtn) {
+        soundBtn.textContent = state.soundOn ? '🔊 Ses Açık' : '🔇 Sessiz';
+        soundBtn.classList.toggle('sound-on', state.soundOn);
+      }
+
+      const nav = document.getElementById('stageNav');
+      if (nav) {
+        nav.innerHTML = STAGES.map(st => {
+          const isLocked = st.id > state.maxUnlocked;
+          const isActive = st.id === state.currentStage;
+          const isDone = Boolean(state.completed[st.id]);
+          return `
+            <button type="button"
+              class="stage-pill ${isActive ? 'active' : ''} ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}"
+              onclick="goToStage(${st.id})"
+              title="${st.title}${isLocked ? ' (Önceki aşamayı tamamla)' : ''}">
+              <span class="num">${isDone ? '✓' : st.id}</span>
+              <span>${st.short}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function goToStage(stageId, autoPrompt = true) {
+      if (stageId > state.maxUnlocked) {
+        SoundFX.error();
+        showToast(`🔒 ${stageId}. aşamayı açmak için önce ${state.maxUnlocked}. aşamayı tamamlamalısın!`, 'warn');
+        return;
+      }
+      SoundFX.click();
+      state.currentStage = stageId;
+      saveState();
+      renderApp(autoPrompt);
+    }
+
+    function markObservationDone(stageId) {
+      if (!state.obsDone[stageId]) {
+        state.obsDone[stageId] = true;
+        state.score += 10;
+        saveState();
+        SoundFX.success();
+        showToast('🎉 Gözlem tamamlandı! Şimdi Açıklama (A) sorusunu yanıtla.', 'ok');
+        renderApp(false);
+        setTimeout(() => {
+          if (state.currentStage === stageId && !state.completed[stageId]) {
+            openExplainModal(stageId);
+          }
+        }, 420);
+      }
+    }
+
+    function renderApp(autoOpenPredict = false) {
+      updateHeaderUI();
+      const st = STAGES.find(s => s.id === state.currentStage) || STAGES[0];
+      const hasPred = state.predictions[st.id] !== undefined;
+      const isObsDone = Boolean(state.obsDone[st.id]);
+      const isComp = Boolean(state.completed[st.id]);
+      const canGoPrev = st.id > 1;
+      const canGoNext = isComp && st.id < STAGES.length;
+
+      const root = document.getElementById('appRoot');
+      root.innerHTML = `
+        <section class="stage-header-card">
+          <div class="stage-head-info">
+            <div class="stage-title-row">
+              <span class="stage-badge">${st.kazanim} • 🏅 ${st.badge}</span>
+              <h2 class="stage-title">${st.title}</h2>
+            </div>
+            <p class="stage-desc">${st.desc}</p>
+          </div>
+
+          <div class="tga-steps-bar">
+            <button type="button" class="tga-chip clickable ${hasPred ? 'done' : 'current'}" onclick="openPredictModal(${st.id})">
+              ${hasPred ? '✓' : '1.'} Tahmin (T)
+            </button>
+            <span class="tga-chip ${isObsDone ? 'done' : (hasPred ? 'current' : '')}">
+              ${isObsDone ? '✓' : '2.'} Gözlem (G)
+            </span>
+            <button type="button"
+              class="tga-chip ${isObsDone ? 'clickable' : ''} ${isComp ? 'done' : (isObsDone ? 'pulse-cta' : '')}"
+              ${isObsDone ? `onclick="openExplainModal(${st.id})"` : 'disabled'}>
+              ${isComp ? '✓' : '3.'} Açıklama (A)
+            </button>
+          </div>
+        </section>
+
+        <section class="card ${!hasPred ? 'locked-section' : ''}">
+          <div class="card-title">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h3><span class="tag-g">GÖZLEM</span> Sanal Deney Masası</h3>
+              ${canGoPrev ? `
+                <button type="button" class="btn btn-sm btn-prev-stage ${isComp ? 'highlighted' : ''}" onclick="goToStage(${st.id - 1}, false)">
+                  ← Önceki Aşama
+                </button>
+              ` : ''}
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="stat-pill" id="obsCounterBadge">Hazır</span>
+              ${isObsDone && !isComp ? `
+                <button type="button" class="btn btn-sm btn-primary" onclick="openExplainModal(${st.id})">
+                  📝 Açıklama Sorusunu Çöz
+                </button>
+              ` : ''}
+              ${canGoNext ? `
+                <button type="button" class="btn btn-sm btn-success" onclick="goToStage(${st.id + 1}, true)">
+                  Sonraki Aşamaya Geç →
+                </button>
+              ` : ''}
+              ${isComp && st.id === STAGES.length ? `
+                <button type="button" class="btn btn-sm btn-success" onclick="openReportModal()">
+                  🏆 Uzman Raporunu Gör
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div id="labContent" class="${!hasPred ? 'lock-content' : ''}"></div>
+
+          ${!hasPred ? `
+            <div class="lock-overlay">
+              <div class="lock-box">
+                <div style="font-size:1.5rem; margin-bottom:5px;">🤔</div>
+                <p style="margin-bottom:10px;">Deney araçlarını açmadan önce kısa <strong>Tahmin (T)</strong> sorusunu yanıtlayalım!</p>
+                <button type="button" class="btn btn-primary" onclick="openPredictModal(${st.id})">
+                  Tahmin Sorusunu Aç →
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        </section>
+      `;
+
+      const renderers = {
+        1: renderLab1, 2: renderLab2, 3: renderLab3, 4: renderLab4, 5: renderLab5,
+        6: renderLab6, 7: renderLab7, 8: renderLab8, 9: renderLab9, 10: renderLab10
+      };
+      if (renderers[st.id]) renderers[st.id]();
+
+      if (autoOpenPredict && !hasPred) {
+        openPredictModal(st.id);
+      }
+    }
+
+    /* ========================================================================
+       7. TGA AÇILIR PENCERELERİ (TAHMİN & AÇIKLAMA)
+       ======================================================================== */
+    function openPredictModal(stageId) {
+      const st = STAGES.find(s => s.id === stageId);
+      if (!st) return;
+      const chosen = state.predictions[stageId];
+      const body = document.getElementById('tgaModalBody');
+      body.innerHTML = `
+        <div class="modal-head">
+          <div>
+            <span class="stage-badge" style="background:#fef3c7; color:#92400e;">🤔 1. ADIM • TAHMİN ET (T)</span>
+            <h3 style="font-size:1rem; font-weight:900; margin-top:4px;">${st.title}</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal('tgaModal')">✕</button>
+        </div>
+
+        <div class="tga-note">
+          💡 Henüz konuyu bilmek zorunda değilsin! Sadece sence ne olacağını tahmin et, ardından deneyi yaparak birlikte keşfedelim.
+        </div>
+
+        <div class="quiz-q">${st.predict.q}</div>
+
+        <div class="quiz-options">
+          ${st.predict.options.map((opt, idx) => `
+            <button type="button"
+              class="quiz-opt ${chosen === idx ? 'selected-predict' : ''}"
+              onclick="selectPrediction(${stageId}, ${idx})">
+              ${String.fromCharCode(65 + idx)}) ${opt}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="feedback-box info ${chosen !== undefined ? 'show' : ''}">
+          ✅ <strong>Tahminin kaydedildi!</strong> Şimdi deney masasında gözlem yaparak tahminini test edelim.
+        </div>
+
+        <div class="modal-actions">
+          ${chosen !== undefined ? `
+            <button type="button" class="btn btn-primary" onclick="closeModal('tgaModal')">
+              🧪 Deney Masasına Başla →
+            </button>
+          ` : `
+            <button type="button" class="btn btn-outline" onclick="closeModal('tgaModal')">Kapat</button>
+          `}
+        </div>
+      `;
+      document.getElementById('tgaModal').classList.add('open');
+    }
+
+    function selectPrediction(stageId, idx) {
+      SoundFX.click();
+      const firstTime = state.predictions[stageId] === undefined;
+      state.predictions[stageId] = idx;
+      if (firstTime) state.score += 5;
+      saveState();
+      renderApp(false);
+      openPredictModal(stageId);
+    }
+
+    function openExplainModal(stageId) {
+      const st = STAGES.find(s => s.id === stageId);
+      if (!st) return;
+      const chosen = state.explainAnswers[stageId];
+      const isRight = chosen === st.explain.correct;
+      const predIdx = state.predictions[stageId];
+      const predText = predIdx !== undefined ? st.predict.options[predIdx] : '';
+
+      const body = document.getElementById('tgaModalBody');
+      body.innerHTML = `
+        <div class="modal-head">
+          <div>
+            <span class="stage-badge" style="background:#dcfce7; color:#166534;">🧠 3. ADIM • AÇIKLA (A)</span>
+            <h3 style="font-size:1rem; font-weight:900; margin-top:4px;">${st.title}</h3>
+          </div>
+          <button type="button" class="modal-close" onclick="closeModal('tgaModal')">✕</button>
+        </div>
+
+        ${predText ? `
+          <div class="tga-note" style="background:#f8fafc; border-color:#cbd5e1; color:#334155;">
+            📝 <strong>Deney Öncesi Tahminin:</strong> "${predText}" — Şimdi gözleminle karşılaştırıp doğru açıklamayı seç!
+          </div>
+        ` : ''}
+
+        <div class="quiz-q">${st.explain.q}</div>
+
+        <div class="quiz-options">
+          ${st.explain.options.map((opt, idx) => {
+            let cls = '';
+            if (chosen === idx) cls = idx === st.explain.correct ? 'opt-correct' : 'opt-wrong';
+            return `
+              <button type="button"
+                class="quiz-opt ${cls}"
+                ${isRight ? 'disabled' : ''}
+                onclick="selectExplain(${stageId}, ${idx})">
+                ${String.fromCharCode(65 + idx)}) ${opt}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${chosen !== undefined ? `
+          <div class="feedback-box show ${isRight ? 'success' : 'error'}">
+            ${isRight ? '🏅' : '❌'} ${st.explain.feedback[chosen]}
+          </div>
+        ` : ''}
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal('tgaModal')">Laboratuvarda Kal</button>
+          ${isRight && stageId < STAGES.length ? `
+            <button type="button" class="btn btn-success" onclick="closeModal('tgaModal'); goToStage(${stageId + 1}, true);">
+              Sonraki Aşamaya Geç →
+            </button>
+          ` : ''}
+          ${isRight && stageId === STAGES.length ? `
+            <button type="button" class="btn btn-success" onclick="closeModal('tgaModal'); openReportModal();">
+              🏆 Uzman Raporunu Aç
+            </button>
+          ` : ''}
+        </div>
+      `;
+      document.getElementById('tgaModal').classList.add('open');
+    }
+
+    function selectExplain(stageId, idx) {
+      const st = STAGES.find(s => s.id === stageId);
+      if (!st) return;
+      state.explainAnswers[stageId] = idx;
+
+      if (idx === st.explain.correct) {
+        SoundFX.success();
+        if (!state.completed[stageId]) {
+          state.completed[stageId] = true;
+          state.score += 15;
+          if (stageId < STAGES.length && state.maxUnlocked < stageId + 1) {
+            state.maxUnlocked = stageId + 1;
+          }
+          showToast(`🏅 Rozet Kazanıldı: ${st.badge}!`, 'ok');
+        }
+      } else {
+        SoundFX.error();
+      }
+      saveState();
+      renderApp(false);
+      openExplainModal(stageId);
+    }
+
+    /* ========================================================================
+       AŞAMA 1: İYONLARI KEŞFET (KEŞİF BUTONLU)
+       ======================================================================== */
+    function renderLab1() {
+      const classified = state.s1.classified || {};
+      const solvedCnt = Object.keys(classified).filter(k => classified[k]).length;
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Doğru Sınıflandırılan: ${solvedCnt}/5`;
+
+      const active = SOLUTIONS.find(s => s.id === state.s1.activeId);
+      const container = document.getElementById('labContent');
+      const typeNames = { asit: 'ASİT', baz: 'BAZ', notr: 'NÖTR' };
+
+      let ionDots = '';
+      if (active) {
+        const total = active.hCount + active.ohCount;
+        const list = [
+          ...Array.from({ length: active.hCount }, () => 'H'),
+          ...Array.from({ length: active.ohCount }, () => 'OH')
+        ];
+        ionDots = list.map((kind, i) => {
+          const angle = (i / total) * Math.PI * 2;
+          const radius = 24 + (i % 3) * 18;
+          const left = Math.round(60 + Math.cos(angle) * radius);
+          const top = Math.round(60 + Math.sin(angle) * radius);
+          return `<div class="ion-dot ${kind === 'H' ? 'ion-h' : 'ion-oh'}" style="left:${left}px; top:${top}px; animation-delay:${(i * 0.18).toFixed(2)}s;">${kind === 'H' ? 'H⁺' : 'OH⁻'}</div>`;
+        }).join('');
+      }
+
+      const isActiveSolved = active && Boolean(classified[active.id]);
+      const fb = state.s1.feedback;
+      const nextUnsolved = SOLUTIONS.find(s => !classified[s.id]);
+
+      container.innerHTML = `
+        <div class="beakers-grid">
+          ${SOLUTIONS.map(s => {
+            const solved = Boolean(classified[s.id]);
+            const viewed = Boolean(state.s1.viewed[s.id]);
+            const isAct = state.s1.activeId === s.id;
+            const badgeColor = s.type === 'asit' ? '#dc2626' : (s.type === 'baz' ? '#0284c7' : '#7c3aed');
+            return `
+              <div class="beaker-card clickable ${isAct ? 'active-card' : ''} ${solved ? 'done-card' : ''}" onclick="s1SelectCap('${s.id}')">
+                <div>
+                  <div class="beaker-formula">${s.title}</div>
+                  <div class="beaker-sub">${s.daily}</div>
+                  ${s.isNH3 ? `<span class="nh3-badge">${solved ? '⚠️ LGS Tuzağı: OH yok ama BAZ!' : '🔍 Formüle aldanma, iyonları say!'}</span>` : ''}
+                </div>
+                ${renderBeakerSVG('#bae6fd', s.formula)}
+                <div style="font-size:0.72rem; font-weight:800; color:${solved ? badgeColor : (isAct ? '#1d4ed8' : '#2563eb')};">
+                  ${solved ? `✓ ${typeNames[s.type]} (Keşfedildi)` : (isAct ? '🎯 Aşağıdan türünü seç!' : (viewed ? '❓ Türünü Seç' : '🔬 Mikroskopla Bak'))}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="microscope-panel">
+          <div class="ion-circle">
+            ${active ? ionDots : `<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; font-size:0.76rem; color:#94a3b8; font-weight:700;">Bir kaba tıklayarak iyonları büyüt</div>`}
+          </div>
+          <div>
+            ${active ? `
+              <div style="font-size:0.95rem; font-weight:900; color:#38bdf8; margin-bottom:5px;">🔬 ${active.title} (${active.daily})</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; font-size:0.8rem; font-weight:800;">
+                <span style="background:#7f1d1d; color:#fecaca; padding:3px 10px; border-radius:999px;">🔴 H⁺ İyonu: ${active.hCount} adet</span>
+                <span style="background:#0c4a6e; color:#bae6fd; padding:3px 10px; border-radius:999px;">🔵 OH⁻ İyonu: ${active.ohCount} adet</span>
+                ${isActiveSolved ? `
+                  <span style="background:${active.type === 'asit' ? '#dc2626' : (active.type === 'baz' ? '#0284c7' : '#7c3aed')}; color:#fff; padding:3px 10px; border-radius:999px;">
+                    ✓ Doğru: ${typeNames[active.type]}
+                  </span>
+                ` : `<span style="background:#334155; color:#fde047; padding:3px 10px; border-radius:999px;">🤔 Kararını Ver!</span>`}
+              </div>
+
+              <div style="font-size:0.77rem; font-weight:700; color:#e2e8f0;">
+                ${isActiveSolved ? 'Bu çözeltiyi doğru sınıflandırdın:' : 'İyon sayılarını karşılaştır — Bu çözelti sence hangisidir?'}
+              </div>
+
+              <div class="s1-choice-row">
+                ${[
+                  { key: 'asit', label: '🔴 Asit', cls: 'btn-asit' },
+                  { key: 'baz', label: '🔵 Baz', cls: 'btn-baz' },
+                  { key: 'notr', label: '🟣 Nötr', cls: 'btn-notr' }
+                ].map(opt => {
+                  const isOkBtn = isActiveSolved && active.type === opt.key;
+                  const isWrongBtn = !isActiveSolved && state.s1.wrongChoice === `${active.id}_${opt.key}`;
+                  return `
+                    <button type="button"
+                      class="s1-choice-btn ${opt.cls} ${isOkBtn ? 'chosen-ok' : ''} ${isWrongBtn ? 'chosen-wrong' : ''}"
+                      ${isActiveSolved ? 'disabled' : ''}
+                      onclick="s1Classify('${active.id}', '${opt.key}')">
+                      ${isOkBtn ? '✓ ' : ''}${opt.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${isActiveSolved ? `
+                <p style="font-size:0.77rem; color:#bbf7d0; line-height:1.35; margin-top:4px;">
+                  ${active.isNH3
+                    ? '⚠️ <strong>Harika Keşif (LGS İstisnası):</strong> Amonyak (NH₃) formülünde OH bulunmamasına rağmen suda <strong>OH⁻ iyonu</strong> oluşturduğu için <strong>BAZDIR!</strong>'
+                    : (active.type === 'asit'
+                      ? '✅ Doğru! Sulu çözeltide H⁺ sayısı OH⁻ sayısından fazla olduğu için bu madde <strong>ASİTTİR</strong>.'
+                      : (active.type === 'baz'
+                        ? '✅ Doğru! Sulu çözeltide OH⁻ sayısı H⁺ sayısından fazla olduğu için bu madde <strong>BAZDIR</strong>.'
+                        : '✅ Doğru! Sulu çözeltide H⁺ ve OH⁻ sayıları eşit olduğu için tuzlu su <strong>NÖTRDÜR</strong>.'))}
+                  ${nextUnsolved ? ` <span style="color:#fde047; font-weight:800;">→ Sıradaki kabı seç: ${nextUnsolved.formula}</span>` : ''}
+                </p>
+              ` : (fb && fb.solId === active.id ? `
+                <p style="font-size:0.77rem; color:#fca5a5; font-weight:700; line-height:1.35; margin-top:4px;">
+                  ❌ ${fb.text}
+                </p>
+              ` : `
+                <p style="font-size:0.74rem; color:#94a3b8; line-height:1.34; margin-top:3px;">
+                  💡 <strong>Keşif İpucu:</strong> H⁺ iyonu fazla olan asittir, OH⁻ iyonu fazla olan bazdır, eşitse nötrdür. Sayıları karşılaştırıp kararını ver!
+                </p>
+              `)}
+            ` : `
+              <div style="font-size:0.92rem; font-weight:800; color:#e2e8f0; margin-bottom:4px;">🔬 Sanal İyon Mikroskobu Hazır</div>
+              <p style="font-size:0.78rem; color:#94a3b8;">Yukarıdaki 5 çözeltiden birine tıkla; mikroskoptaki kırmızı <strong>H⁺</strong> ve mavi <strong>OH⁻</strong> iyonlarını sayıp <strong>Asit</strong>, <strong>Baz</strong> veya <strong>Nötr</strong> butonunu seç. 5 kabın tamamını doğru bildiğinde sonraki aşama açılacak!</p>
+            `}
+          </div>
+        </div>
+
+        <div class="rule-banner">
+          📌 <strong>Temel İyon Kuralı:</strong> Sulu çözeltisinde <strong>H⁺ iyonu fazla olan asittir</strong> • <strong>OH⁻ iyonu fazla olan bazdır</strong> • <strong>H⁺ ve OH⁻ sayıları eşit ise nötr maddedir</strong>.
+        </div>
+      `;
+    }
+
+    function s1SelectCap(id) {
+      SoundFX.probeBeep();
+      state.s1.activeId = id;
+      state.s1.viewed[id] = true;
+      state.s1.wrongChoice = null;
+      if (state.s1.feedback && state.s1.feedback.solId !== id) state.s1.feedback = null;
+      saveState();
+      renderLab1();
+    }
+
+    function s1Classify(solId, choice) {
+      const sol = SOLUTIONS.find(s => s.id === solId);
+      if (!sol) return;
+      if (!state.s1.classified) state.s1.classified = {};
+      if (state.s1.classified[solId]) return;
+
+      if (sol.type === choice) {
+        SoundFX.success();
+        state.s1.classified[solId] = true;
+        state.s1.wrongChoice = null;
+        state.s1.feedback = null;
+        saveState();
+        renderLab1();
+
+        const solvedCnt = Object.keys(state.s1.classified).filter(k => state.s1.classified[k]).length;
+        if (solvedCnt === SOLUTIONS.length) {
+          markObservationDone(1);
+        }
+      } else {
+        SoundFX.error();
+        state.s1.wrongChoice = `${solId}_${choice}`;
+        const hint = sol.hCount > sol.ohCount
+          ? `Tekrar bak! Bu kapta H⁺ (${sol.hCount}) sayısı OH⁻ (${sol.ohCount}) sayısından fazla. H⁺ iyonu fazla olan çözeltiler hangisiydi?`
+          : (sol.ohCount > sol.hCount
+            ? `Tekrar bak! Bu kapta OH⁻ (${sol.ohCount}) sayısı H⁺ (${sol.hCount}) sayısından fazla. OH⁻ iyonu fazla olan çözeltiler hangisiydi?`
+            : `Tekrar bak! Bu kapta H⁺ (${sol.hCount}) ve OH⁻ (${sol.ohCount}) sayıları birbirine eşit. Eşit olduğunda çözelti ne olur?`);
+        state.s1.feedback = { solId, text: hint };
+        saveState();
+        renderLab1();
+      }
+    }
+
+    /* ========================================================================
+       AŞAMA 2: TURNUSOL KAĞIDI TESTİ (3 ŞERİT × 5 KAP)
+       ======================================================================== */
+    function getLitmusResult(sol, stripType) {
+      const baseColors = { red: '#ef4444', blue: '#2563eb', neutral: '#f5efe0' };
+      let tip = baseColors[stripType];
+      let msg = '';
+      if (sol.type === 'asit') {
+        if (stripType === 'red') {
+          tip = '#ef4444';
+          msg = `${sol.formula} asittir; kırmızı turnusol kağıdı asitlerde RENK DEĞİŞTİRMEZ.`;
+        } else if (stripType === 'blue') {
+          tip = '#dc2626';
+          msg = `${sol.formula} asittir; mavi turnusol kağıdı asitlerde KIRMIZI renge döner.`;
+        } else {
+          tip = '#dc2626';
+          msg = `${sol.formula} asittir; nötr turnusol kağıdı asitlerde KIRMIZI renge döner.`;
+        }
+      } else if (sol.type === 'baz') {
+        if (stripType === 'red') {
+          tip = '#2563eb';
+          msg = `${sol.formula} bazdır; kırmızı turnusol kağıdı bazlarda MAVİ renge döner.`;
+        } else if (stripType === 'blue') {
+          tip = '#2563eb';
+          msg = `${sol.formula} bazdır; mavi turnusol kağıdı bazlarda RENK DEĞİŞTİRMEZ.`;
+        } else {
+          tip = '#2563eb';
+          msg = `${sol.formula} bazdır; nötr turnusol kağıdı bazlarda MAVİ renge döner.`;
+        }
+      } else {
+        tip = baseColors[stripType];
+        msg = `${sol.formula} sulu çözeltisi nötrdür; nötr maddelerde turnusol kağıtları RENK DEĞİŞTİRMEZ.`;
+      }
+      return { top: baseColors[stripType], tip, msg };
+    }
+
+    function renderLab2() {
+      const testedCnt = Object.keys(state.s2.tested).filter(k => state.s2.tested[k]).length;
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Test Edilen Şerit: ${testedCnt}/15`;
+
+      const container = document.getElementById('labContent');
+      const strips = [
+        { key: 'red', label: 'Kırmızı' },
+        { key: 'blue', label: 'Mavi' },
+        { key: 'neutral', label: 'Nötr' }
+      ];
+
+      container.innerHTML = `
+        <div class="beakers-grid">
+          ${SOLUTIONS.map(s => {
+            const capDone = strips.every(st => state.s2.tested[`${s.id}_${st.key}`]);
+            return `
+              <div class="beaker-card ${capDone ? 'done-card' : ''}">
+                <div>
+                  <div class="beaker-formula">${s.title}</div>
+                  <div class="beaker-sub">${s.daily}</div>
+                </div>
+
+                <div class="litmus-row">
+                  ${strips.map(st => {
+                    const key = `${s.id}_${st.key}`;
+                    const tested = Boolean(state.s2.tested[key]);
+                    const res = getLitmusResult(s, st.key);
+                    return `
+                      <button type="button" class="litmus-btn" onclick="s2Dip('${s.id}', '${st.key}')" title="${st.label} Turnusol Batır">
+                        <div class="litmus-strip" id="strip_${key}">
+                          <div class="litmus-top" style="background:${res.top};"></div>
+                          <div class="litmus-tip" style="background:${tested ? res.tip : res.top};"></div>
+                        </div>
+                        <span class="litmus-label">${tested ? '✓' : ''}${st.label}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                ${renderBeakerSVG('#bae6fd', s.formula)}
+                <div style="font-size:0.68rem; font-weight:800; color:${capDone ? '#15803d' : '#475569'};">
+                  ${capDone ? '✓ 3 Turnusol Tamam' : '👆 Şeritlere tıkla'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="feedback-box info show" id="s2FeedbackBox">
+          🧪 ${state.s2.lastMsg || 'Her kabın üzerindeki <strong>Kırmızı</strong>, <strong>Mavi</strong> ve <strong>Nötr</strong> turnusol kağıtlarına tıklayarak kabın içine batırıp çıkar!'}
+        </div>
+
+        <div class="rule-banner">
+          📌 <strong>Turnusol Kuralı:</strong> Asitler turnusolu <strong>KIRMIZIYA</strong>, bazlar <strong>MAVİYE</strong> çevirir • Nötr maddelerde turnusol <strong>RENK DEĞİŞTİRMEZ</strong>.
+        </div>
+      `;
+    }
+
+    function s2Dip(solId, stripKey) {
+      const sol = SOLUTIONS.find(s => s.id === solId);
+      if (!sol) return;
+      const key = `${solId}_${stripKey}`;
+      const stripEl = document.getElementById(`strip_${key}`);
+      SoundFX.drop();
+      if (stripEl) stripEl.classList.add('dipping');
+
+      const res = getLitmusResult(sol, stripKey);
+      setTimeout(() => {
+        state.s2.tested[key] = true;
+        state.s2.lastMsg = res.msg;
+        saveState();
+        renderLab2();
+
+        const testedCnt = Object.keys(state.s2.tested).filter(k => state.s2.tested[k]).length;
+        if (testedCnt === 15) {
+          markObservationDone(2);
+        }
+      }, 340);
+    }
+
+    /* ========================================================================
+       AŞAMA 3: pH ÖLÇEĞİ VE İYON İLİŞKİSİ (ANİMASYONLU pH PROBU + 0-14 CETVEL)
+       ======================================================================== */
+    function renderLab3() {
+      const measCnt = Object.keys(state.s3.measured).filter(k => state.s3.measured[k]).length;
+      const placedCnt = Object.keys(state.s3.placed).filter(k => state.s3.placed[k] !== undefined).length;
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Ölçüm: ${measCnt}/5 • Cetvel: ${placedCnt}/5`;
+
+      const container = document.getElementById('labContent');
+      container.innerHTML = `
+        <div class="beakers-grid">
+          ${SOLUTIONS.map(s => {
+            const measured = Boolean(state.s3.measured[s.id]);
+            const dipping = state.s3.dippingId === s.id;
+            return `
+              <div class="beaker-card clickable ${measured ? 'done-card' : ''}" onclick="s3Measure('${s.id}')">
+                <div>
+                  <div class="beaker-formula">${s.title}</div>
+                  <div class="beaker-sub">${s.daily}</div>
+                  <div style="font-size:0.62rem; font-weight:800; color:#334155;">🔴 H⁺:${s.hCount} &nbsp;|&nbsp; 🔵 OH⁻:${s.ohCount}</div>
+                </div>
+
+                <div class="probe-stage">
+                  <div class="probe-rod ${dipping ? 'dipped' : ''}" id="probe_${s.id}"></div>
+                  ${renderBeakerSVG('#bae6fd', s.formula)}
+                </div>
+
+                <div style="font-size:0.72rem; font-weight:900; color:${measured ? '#15803d' : '#2563eb'};">
+                  ${measured ? `✓ pH = ${s.ph}` : '📏 pH Probu Daldır'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="ph-lcd-bar">
+          <div style="font-size:0.78rem; font-weight:700;">
+            📟 <strong>Dijital pH Metre:</strong> ${state.s3.activeName ? `${state.s3.activeName} ölçüldü — şimdi etiketi cetvelde doğru sayıya yerleştir!` : 'Ölçmek için yukarıdaki kaplardan birine tıkla.'}
+          </div>
+          <div class="ph-lcd-val">${state.s3.activePh !== null ? `pH: ${state.s3.activePh}.0` : 'pH: --.-'}</div>
+        </div>
+
+        <div class="ph-tokens-pool">
+          <span style="font-size:0.73rem; font-weight:800; color:#475569;">🏷️ Sürükle veya Tıkla-Yerleştir:</span>
+          ${SOLUTIONS.map(s => {
+            const isMeas = Boolean(state.s3.measured[s.id]);
+            const isPlaced = state.s3.placed[s.id] !== undefined;
+            const isSel = state.s3.selectedToken === s.id;
+            return `
+              <button type="button"
+                class="ph-token ${isSel ? 'selected' : ''} ${isPlaced ? 'placed' : ''}"
+                draggable="${isMeas && !isPlaced ? 'true' : 'false'}"
+                ondragstart="s3DragStart(event, '${s.id}')"
+                onclick="s3SelectToken('${s.id}')"
+                ${!isMeas || isPlaced ? 'disabled' : ''}>
+                ${isPlaced ? '✓ ' : ''}${s.formula}${isMeas ? ` (pH ${s.ph})` : ' 🔒'}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="ph-scale-grid">
+          ${Array.from({ length: 15 }, (_, num) => {
+            const solHere = SOLUTIONS.find(s => state.s3.placed[s.id] === num);
+            return `
+              <div class="ph-slot"
+                style="background:${PH_COLORS[num]};"
+                ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                ondragleave="this.classList.remove('drag-over');"
+                ondrop="s3DropOnSlot(event, ${num})"
+                onclick="s3ClickSlot(${num})">
+                <span class="ph-slot-num">${num}</span>
+                ${solHere ? `<span class="ph-slot-placed">${solHere.formula}</span>` : `<span style="font-size:0.56rem; color:rgba(255,255,255,0.88); font-weight:700;">${num < 7 ? 'Asit' : (num === 7 ? 'Nötr' : 'Baz')}</span>`}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${placedCnt === 5 ? `
+          <div class="rule-banner">
+            📌 <strong>pH Kuralı Keşfedildi:</strong> <strong>pH &lt; 7 → Asit</strong> (0’a yaklaştıkça kuvvetlenir) • <strong>pH = 7 → Nötr</strong> • <strong>pH &gt; 7 → Baz</strong> (14’e yaklaştıkça kuvvetlenir).
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function s3Measure(solId) {
+      const sol = SOLUTIONS.find(s => s.id === solId);
+      if (!sol) return;
+      SoundFX.probeBeep();
+      state.s3.dippingId = solId;
+      renderLab3();
+
+      setTimeout(() => {
+        state.s3.measured[solId] = true;
+        state.s3.activePh = sol.ph;
+        state.s3.activeName = `${sol.formula} (${sol.daily.split('•')[0].trim()})`;
+        if (state.s3.placed[solId] === undefined) {
+          state.s3.selectedToken = solId;
+        }
+        saveState();
+        renderLab3();
+      }, 420);
+
+      setTimeout(() => {
+        if (state.s3.dippingId === solId) {
+          state.s3.dippingId = null;
+          renderLab3();
+        }
+      }, 1150);
+    }
+
+    function s3SelectToken(solId) {
+      if (!state.s3.measured[solId] || state.s3.placed[solId] !== undefined) return;
+      SoundFX.click();
+      state.s3.selectedToken = solId;
+      renderLab3();
+    }
+
+    function s3DragStart(ev, solId) {
+      state.s3.selectedToken = solId;
+      ev.dataTransfer.setData('text/plain', solId);
+    }
+
+    function s3DropOnSlot(ev, phNum) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove('drag-over');
+      const solId = ev.dataTransfer.getData('text/plain') || state.s3.selectedToken;
+      if (solId) s3PlaceToken(solId, phNum);
+    }
+
+    function s3ClickSlot(phNum) {
+      if (!state.s3.selectedToken) {
+        showToast('Önce yukarıdan pH değeri ölçülmüş bir madde etiketi seç!', 'warn');
+        return;
+      }
+      s3PlaceToken(state.s3.selectedToken, phNum);
+    }
+
+    function s3PlaceToken(solId, phNum) {
+      const sol = SOLUTIONS.find(s => s.id === solId);
+      if (!sol) return;
+      if (sol.ph === phNum) {
+        SoundFX.success();
+        state.s3.placed[solId] = phNum;
+        state.s3.selectedToken = null;
+        saveState();
+        showToast(`✓ Doğru! ${sol.formula} pH ${phNum} konumuna yerleştirildi.`, 'ok');
+        renderLab3();
+
+        const placedCnt = Object.keys(state.s3.placed).filter(k => state.s3.placed[k] !== undefined).length;
+        if (placedCnt === 5) markObservationDone(3);
+      } else {
+        SoundFX.error();
+        showToast(`❌ ${sol.formula} için ölçülen pH değeri ${sol.ph}! Cetvelde ${sol.ph} sayısına bırak.`, 'err');
+      }
+    }
+
+    /* ========================================================================
+       AŞAMA 4: AYRAÇ LABORATUVARI (PİPET + DAMLA SESİ + KARAR TABLOSU)
+       ======================================================================== */
+    function renderLab4() {
+      const ind = state.s4.activeInd;
+      const testedC = Object.keys(state.s4.testedCaps.cabbage).length;
+      const testedP = Object.keys(state.s4.testedCaps.phenol).length;
+      const testedM = Object.keys(state.s4.testedCaps.methyl).length;
+      const totalDrops = testedC + testedP + testedM;
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Damlatma: ${totalDrops}/15 • Tablo: ${state.s4.tableSolved ? '✓' : 'Bekliyor'}`;
+
+      const indInfo = {
+        cabbage: { name: '🟣 Kırmızı Lahana Suyu', dropCol: '#7B2CBF' },
+        phenol: { name: '💧 Fenolftalein', dropCol: '#cbd5e1' },
+        methyl: { name: '🟠 Metil Oranj', dropCol: '#f97316' }
+      };
+
+      const container = document.getElementById('labContent');
+      container.innerHTML = `
+        <div class="indicator-tabs">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${Object.keys(indInfo).map(k => `
+              <button type="button" class="ind-btn ${ind === k ? 'active' : ''}" onclick="s4SelectInd('${k}')">
+                ${indInfo[k].name} (${Object.keys(state.s4.testedCaps[k]).length}/5)
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="s4DropAll()">💧 Tüm Kaplara Damlat</button>
+        </div>
+
+        ${ind === 'cabbage' ? `
+          <div class="cabbage-bar">
+            <div class="cabbage-chip" style="background:#DC2626;">pH 0–2 • Kırmızı (Asit)</div>
+            <div class="cabbage-chip" style="background:#DB2777;">pH 3–5 • Pembe (Asit)</div>
+            <div class="cabbage-chip" style="background:#7B2CBF;">pH 7 • Mor (Nötr)</div>
+            <div class="cabbage-chip" style="background:#0D9488;">pH 10–11 • Yeşil (Zayıf Baz)</div>
+            <div class="cabbage-chip" style="background:#CA8A04;">pH 13–14 • Sarı (Kuvvetli Baz)</div>
+          </div>
+        ` : ''}
+
+        <div class="beakers-grid">
+          ${SOLUTIONS.map(s => {
+            const dropped = Boolean(state.s4.testedCaps[ind][s.id]);
+            const col = dropped
+              ? (ind === 'cabbage' ? s.cabbageColor : (ind === 'phenol' ? s.phenolColor : s.methylColor))
+              : '#bae6fd';
+            const lbl = dropped
+              ? (ind === 'cabbage' ? s.cabbageLabel : (ind === 'phenol' ? s.phenolLabel : s.methylLabel))
+              : '💧 Damlatmak için tıkla';
+
+            return `
+              <div class="beaker-card clickable ${dropped ? 'done-card' : ''}" onclick="s4DropOne('${s.id}')">
+                <div>
+                  <div class="beaker-formula">${s.title}</div>
+                  <div class="beaker-sub">${s.daily}</div>
+                </div>
+
+                <div class="pipette-stage">
+                  <svg class="pipette-unit" id="pip_${s.id}" viewBox="0 0 24 36">
+                    <rect x="7" y="1" width="10" height="12" rx="5" fill="#dc2626" />
+                    <path d="M9 13 L15 13 L13.5 32 L10.5 32 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.4" />
+                    <path d="M10.5 22 L13.5 22 L13 31 L11 31 Z" fill="${indInfo[ind].dropCol}" />
+                  </svg>
+                  <div class="drop-dot" id="drp1_${s.id}" style="background:${indInfo[ind].dropCol};"></div>
+                  <div class="drop-dot" id="drp2_${s.id}" style="background:${indInfo[ind].dropCol};"></div>
+                  <div class="drop-dot" id="drp3_${s.id}" style="background:${indInfo[ind].dropCol};"></div>
+                  ${renderBeakerSVG(col, s.formula, `s4_${s.id}`)}
+                </div>
+
+                <div style="font-size:0.71rem; font-weight:800; color:${dropped ? '#0f172a' : '#2563eb'};">
+                  ${dropped ? `✓ ${lbl}` : lbl}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <table class="decision-table">
+          <thead>
+            <tr>
+              <th>Ayraç Adı</th>
+              <th>Asit (HCl, H₂SO₄)</th>
+              <th>Nötr (NaCl)</th>
+              <th>Baz (NH₃, NaOH)</th>
+              <th>Hangi Maddeyi Kesin Ayırt Eder?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>🟣 Kırmızı Lahana</strong></td>
+              <td>${testedC ? 'Kırmızı' : '—'}</td>
+              <td>${testedC ? 'Mor' : '—'}</td>
+              <td>${testedC ? 'Yeşil / Sarı' : '—'}</td>
+              <td>
+                <select class="decision-select" onchange="s4SetDecision('cabbage', this.value)" ${state.s4.tableSolved ? 'disabled' : ''}>
+                  <option value="">Seçiniz...</option>
+                  <option value="all" ${state.s4.decisions.cabbage === 'all' ? 'selected' : ''}>Asit, baz ve nötrün tamamını</option>
+                  <option value="base" ${state.s4.decisions.cabbage === 'base' ? 'selected' : ''}>Sadece bazı</option>
+                  <option value="acid" ${state.s4.decisions.cabbage === 'acid' ? 'selected' : ''}>Sadece asidi</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>💧 Fenolftalein</strong></td>
+              <td>${testedP ? 'Renksiz' : '—'}</td>
+              <td>${testedP ? 'Renksiz' : '—'}</td>
+              <td>${testedP ? 'Pembe / Fuşya' : '—'}</td>
+              <td>
+                <select class="decision-select" onchange="s4SetDecision('phenol', this.value)" ${state.s4.tableSolved ? 'disabled' : ''}>
+                  <option value="">Seçiniz...</option>
+                  <option value="all" ${state.s4.decisions.phenol === 'all' ? 'selected' : ''}>Asit, baz ve nötrün tamamını</option>
+                  <option value="base" ${state.s4.decisions.phenol === 'base' ? 'selected' : ''}>Sadece bazı</option>
+                  <option value="acid" ${state.s4.decisions.phenol === 'acid' ? 'selected' : ''}>Sadece asidi</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>🟠 Metil Oranj</strong></td>
+              <td>${testedM ? 'Kırmızı' : '—'}</td>
+              <td>${testedM ? 'Sarı' : '—'}</td>
+              <td>${testedM ? 'Sarı' : '—'}</td>
+              <td>
+                <select class="decision-select" onchange="s4SetDecision('methyl', this.value)" ${state.s4.tableSolved ? 'disabled' : ''}>
+                  <option value="">Seçiniz...</option>
+                  <option value="all" ${state.s4.decisions.methyl === 'all' ? 'selected' : ''}>Asit, baz ve nötrün tamamını</option>
+                  <option value="base" ${state.s4.decisions.methyl === 'base' ? 'selected' : ''}>Sadece bazı</option>
+                  <option value="acid" ${state.s4.decisions.methyl === 'acid' ? 'selected' : ''}>Sadece asidi</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px;">
+          <span style="font-size:0.75rem; font-weight:700; color:${state.s4.tableSolved ? '#15803d' : '#475569'};">
+            ${state.s4.tableMsg || 'Önce 3 ayracı da damlat, ardından tablodaki kararlarını seçip kontrol et!'}
+          </span>
+          <button type="button" class="btn btn-sm btn-success" onclick="s4CheckDecisions()" ${state.s4.tableSolved ? 'disabled' : ''}>
+            ${state.s4.tableSolved ? '✓ Kararlar Doğru' : '✓ Ayraç Kararlarını Kontrol Et'}
+          </button>
+        </div>
+      `;
+    }
+
+    function s4SelectInd(indKey) {
+      SoundFX.click();
+      state.s4.activeInd = indKey;
+      saveState();
+      renderLab4();
+    }
+
+    function s4DropOne(solId, silent = false) {
+      const ind = state.s4.activeInd;
+      const sol = SOLUTIONS.find(s => s.id === solId);
+      if (!sol) return;
+      const pip = document.getElementById(`pip_${solId}`);
+      const d1 = document.getElementById(`drp1_${solId}`);
+      const d2 = document.getElementById(`drp2_${solId}`);
+      const d3 = document.getElementById(`drp3_${solId}`);
+
+      if (pip) pip.classList.add('active');
+      [d1, d2, d3].forEach((dot, idx) => {
+        setTimeout(() => {
+          if (!silent) SoundFX.drop();
+          if (dot) {
+            dot.classList.remove('falling');
+            void dot.offsetWidth;
+            dot.classList.add('falling');
+          }
+        }, idx * 140);
+      });
+
+      setTimeout(() => {
+        state.s4.testedCaps[ind][solId] = true;
+        saveState();
+        renderLab4();
+      }, 540);
+    }
+
+    function s4DropAll() {
+      SOLUTIONS.forEach((s, i) => {
+        setTimeout(() => s4DropOne(s.id, i > 1), i * 110);
+      });
+    }
+
+    function s4SetDecision(indKey, val) {
+      state.s4.decisions[indKey] = val;
+      saveState();
+    }
+
+    function s4CheckDecisions() {
+      const testedAll =
+        Object.keys(state.s4.testedCaps.cabbage).length === 5 &&
+        Object.keys(state.s4.testedCaps.phenol).length === 5 &&
+        Object.keys(state.s4.testedCaps.methyl).length === 5;
+
+      if (!testedAll) {
+        SoundFX.error();
+        state.s4.tableMsg = '⚠️ Önce 3 ayracın tamamını (Kırmızı Lahana, Fenolftalein, Metil Oranj) 5 kaba damlatıp renkleri gözlemle!';
+        renderLab4();
+        return;
+      }
+
+      const d = state.s4.decisions;
+      if (d.cabbage === 'all' && d.phenol === 'base' && d.methyl === 'acid') {
+        SoundFX.success();
+        state.s4.tableSolved = true;
+        state.s4.tableMsg = '🎉 Harika! Fenolftalein sadece bazı, Metil Oranj sadece asidi, Kırmızı Lahana ise üçünü de kesin ayırt eder!';
+        saveState();
+        renderLab4();
+        markObservationDone(4);
+      } else {
+        SoundFX.error();
+        state.s4.tableMsg = '❌ Tabloya tekrar bak: Fenolftalein asit ve nötrde aynı (renksiz), Metil Oranj nötr ve bazda aynı (sarı) rengi verdi!';
+        renderLab4();
+      }
+    }
+
+    /* ========================================================================
+       AŞAMA 5: MADDELER ÜZERİNDEKİ ETKİLER (DÖKME ANİMASYONU + KIRMIZI ✕ + YÖNLENDİRME)
+       ======================================================================== */
+    const S5_BOTTLES = [
+      { id: 'hcl', label: 'HCl (Tuz Ruhu)', color: '#ef4444' },
+      { id: 'h2so4', label: 'H₂SO₄ (Zaç Yağı)', color: '#dc2626' },
+      { id: 'lemon', label: '🍋 Limon Suyu', color: '#eab308' },
+      { id: 'naoh', label: 'NaOH (Lavabo Açıcı)', color: '#0284c7' },
+      { id: 'nacl', label: 'NaCl (Tuzlu Su)', color: '#7c3aed' }
+    ];
+
+    function s5GetNextGuidance() {
+      const d = state.s5.done;
+      if (!d.metal) return { bottle: 'hcl', text: 'Sıradaki adım: Raftan HCl (veya H₂SO₄) seçip Metal Parçaları kabına dök!' };
+      if (!d.marble) return { bottle: 'lemon', text: 'Şimdi diğer sıvıya geçelim: Raftan 🍋 Limon Suyu seçip Mermer Yüzeyine dök!' };
+      if (!d.sponge) return { bottle: 'h2so4', text: 'Şimdi diğer sıvıya geçelim: Raftan H₂SO₄ (Zaç Yağı) seçip Bulaşık Süngerine dök!' };
+      if (!d.glassPoured) return { bottle: 'naoh', text: 'Şimdi diğer sıvıya geçelim: Raftan NaOH (Lavabo Açıcı) seçip Cam Kaba dök!' };
+      if (!d.glassAged) return { bottle: null, text: 'Şimdi Cam Kabın altındaki "⏩ Zamanı İleri Sar" butonuna basıp matlaşmayı gör!' };
+      if (!d.plasticAcid) return { bottle: 'hcl', text: 'Şimdi Plastik Kabı test edelim: Raftan HCl (veya H₂SO₄) seçip Plastik Kaba dök!' };
+      if (!d.plasticBase) return { bottle: 'naoh', text: 'Şimdi Plastik Kaba baz dökelim: Raftan NaOH seçip Plastik Kaba dök!' };
+      if (!d.plasticSalt) return { bottle: 'nacl', text: 'Son test: Raftan NaCl (Tuzlu Su) seçip Plastik Kaba dök!' };
+      return { bottle: null, text: '🎉 Tüm 5 malzeme başarıyla test edildi! Artık Açıklama (A) sorusuna geçebilirsin.' };
+    }
+
+    function renderLab5() {
+      const d = state.s5.done;
+      const doneSteps = [d.metal, d.marble, d.sponge, d.glassAged, (d.plasticAcid && d.plasticBase && d.plasticSalt)].filter(Boolean).length;
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Tamamlanan Malzeme: ${doneSteps}/5`;
+
+      const b = state.s5.banner || { type: 'info', text: s5GetNextGuidance().text };
+      const plasticDone = d.plasticAcid && d.plasticBase && d.plasticSalt;
+
+      const pourSVG = (cardId) => {
+        if (state.s5.pouringCard !== cardId) return '';
+        const col = state.s5.pourColor || '#38bdf8';
+        return `
+          <div class="s5-pour-overlay">
+            <svg viewBox="0 0 120 84" width="110" height="80">
+              <g transform="translate(66,6) rotate(-52)">
+                <rect x="0" y="0" width="24" height="32" rx="4" fill="#fff" stroke="#334155" stroke-width="2" />
+                <rect x="4" y="14" width="16" height="14" rx="2" fill="${col}" opacity="0.85" />
+                <rect x="7" y="-8" width="10" height="9" rx="2" fill="#475569" />
+              </g>
+              <path d="M58 24 Q55 50 56 78" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity="0.9" />
+              <circle cx="51" cy="70" r="3" fill="${col}" />
+              <circle cx="62" cy="74" r="2.6" fill="${col}" />
+            </svg>
+          </div>
+        `;
+      };
+
+      const container = document.getElementById('labContent');
+      container.innerHTML = `
+        <div class="s5-banner ${b.type === 'error' ? 'is-error' : (b.type === 'success' ? 'is-success' : '')}">
+          <span>${b.type === 'error' ? '🚫' : (b.type === 'success' ? '✅' : '🧪')}</span>
+          <span>${b.text}</span>
+        </div>
+
+        <div class="bottle-shelf">
+          <span style="font-size:0.74rem; font-weight:900; color:#334155;">🧴 Sıvı Şişesi Seç / Sürükle:</span>
+          ${S5_BOTTLES.map(bt => `
+            <button type="button"
+              class="bottle-chip ${state.s5.selectedBottle === bt.id ? 'selected' : ''} ${state.s5.hintBottle === bt.id ? 'hint-glow' : ''}"
+              draggable="true"
+              ondragstart="s5DragStart(event, '${bt.id}')"
+              onclick="s5SelectBottle('${bt.id}')">
+              <span style="width:10px; height:10px; border-radius:50%; background:${bt.color}; display:inline-block;"></span>
+              <span>${bt.label}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="beakers-grid">
+          <!-- 1. Metal Parçaları -->
+          <div class="beaker-card clickable s5-card ${d.metal ? 'done-card' : ''} ${state.s5.errorCard === 'metal' ? 'error-shake' : ''}"
+            ondragover="event.preventDefault()" ondrop="s5Drop(event, 'metal')" onclick="s5Pour('metal')">
+            ${state.s5.errorCard === 'metal' ? '<div class="s5-x-overlay">✕</div>' : ''}
+            ${pourSVG('metal')}
+            <div>
+              <div class="beaker-formula">1. Metal Parçaları</div>
+              <div class="beaker-sub">Asitlerin metallere etkisi</div>
+            </div>
+            <svg viewBox="0 0 100 72" style="width:82px; height:60px; margin:2px auto; display:block;">
+              <rect x="18" y="16" width="64" height="50" rx="6" fill="${d.metal ? '#fee2e2' : '#e2e8f0'}" stroke="#475569" stroke-width="2" />
+              ${d.metal ? `
+                <circle cx="38" cy="36" r="4" fill="#fff" stroke="#ef4444" stroke-width="1.5" />
+                <circle cx="52" cy="28" r="5" fill="#fff" stroke="#ef4444" stroke-width="1.5" />
+                <circle cx="64" cy="40" r="3.5" fill="#fff" stroke="#ef4444" stroke-width="1.5" />
+                <text x="50" y="54" text-anchor="middle" fill="#b91c1c" font-size="11" font-weight="900">H₂ Gazı!</text>
+              ` : `
+                <polygon points="30,58 44,44 56,58" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+                <polygon points="48,58 62,46 72,58" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+              `}
+            </svg>
+            <div class="s5-status-pill ${d.metal ? 'ok' : (state.s5.errorCard === 'metal' ? 'err' : 'idle')}">
+              ${d.metal ? '✓ H₂ gazı çıktı, metal aşındı!' : (state.s5.errorCard === 'metal' ? '✕ HCl veya H₂SO₄ dök!' : '👆 HCl / H₂SO₄ dök')}
+            </div>
+          </div>
+
+          <!-- 2. Mermer Yüzeyi -->
+          <div class="beaker-card clickable s5-card ${d.marble ? 'done-card' : ''} ${state.s5.errorCard === 'marble' ? 'error-shake' : ''}"
+            ondragover="event.preventDefault()" ondrop="s5Drop(event, 'marble')" onclick="s5Pour('marble')">
+            ${state.s5.errorCard === 'marble' ? '<div class="s5-x-overlay">✕</div>' : ''}
+            ${pourSVG('marble')}
+            <div>
+              <div class="beaker-formula">2. Mermer Yüzeyi</div>
+              <div class="beaker-sub">Limon suyunun mermere etkisi</div>
+            </div>
+            <svg viewBox="0 0 100 72" style="width:82px; height:60px; margin:2px auto; display:block;">
+              <rect x="12" y="28" width="76" height="34" rx="5" fill="${d.marble ? '#f8fafc' : '#cbd5e1'}" stroke="#475569" stroke-width="2" />
+              <path d="M18 42 Q40 34 62 48 T84 40" fill="none" stroke="#94a3b8" stroke-width="2" />
+              ${d.marble ? `
+                <ellipse cx="50" cy="44" rx="22" ry="9" fill="#ffffff" stroke="#eab308" stroke-width="1.5" />
+                <text x="50" y="22" text-anchor="middle" fill="#a16207" font-size="10.5" font-weight="900">CO₂ • Beyazlama!</text>
+              ` : ''}
+            </svg>
+            <div class="s5-status-pill ${d.marble ? 'ok' : (state.s5.errorCard === 'marble' ? 'err' : 'idle')}">
+              ${d.marble ? '✓ CO₂ çıktı, mermer beyazladı!' : (state.s5.errorCard === 'marble' ? '✕ 🍋 Limon Suyu dök!' : '👆 🍋 Limon Suyu dök')}
+            </div>
+          </div>
+
+          <!-- 3. Bulaşık Süngeri -->
+          <div class="beaker-card clickable s5-card ${d.sponge ? 'done-card' : ''} ${state.s5.errorCard === 'sponge' ? 'error-shake' : ''}"
+            ondragover="event.preventDefault()" ondrop="s5Drop(event, 'sponge')" onclick="s5Pour('sponge')">
+            ${state.s5.errorCard === 'sponge' ? '<div class="s5-x-overlay">✕</div>' : ''}
+            ${pourSVG('sponge')}
+            <div>
+              <div class="beaker-formula">3. Bulaşık Süngeri</div>
+              <div class="beaker-sub">H₂SO₄ (Zaç Yağı) tahribi</div>
+            </div>
+            <svg viewBox="0 0 100 72" style="width:82px; height:60px; margin:2px auto; display:block;">
+              <rect x="16" y="24" width="68" height="36" rx="7" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+              <rect x="16" y="50" width="68" height="10" rx="3" fill="#15803d" />
+              ${d.sponge ? `
+                <circle cx="50" cy="39" r="13" fill="#1e293b" stroke="#7f1d1d" stroke-width="2" />
+                <text x="50" y="18" text-anchor="middle" fill="#b91c1c" font-size="10.5" font-weight="900">Sünger Delindi!</text>
+              ` : `
+                <circle cx="32" cy="34" r="2.5" fill="#ca8a04" />
+                <circle cx="62" cy="38" r="3" fill="#ca8a04" />
+              `}
+            </svg>
+            <div class="s5-status-pill ${d.sponge ? 'ok' : (state.s5.errorCard === 'sponge' ? 'err' : 'idle')}">
+              ${d.sponge ? '✓ H₂SO₄ süngeri delip parçaladı!' : (state.s5.errorCard === 'sponge' ? '✕ H₂SO₄ (Zaç Yağı) dök!' : '👆 H₂SO₄ (Zaç Yağı) dök')}
+            </div>
+          </div>
+
+          <!-- 4. Cam Kap -->
+          <div class="beaker-card clickable s5-card ${d.glassAged ? 'done-card' : ''} ${state.s5.errorCard === 'glass' ? 'error-shake' : ''}"
+            ondragover="event.preventDefault()" ondrop="s5Drop(event, 'glass')" onclick="s5Pour('glass')">
+            ${state.s5.errorCard === 'glass' ? '<div class="s5-x-overlay">✕</div>' : ''}
+            ${pourSVG('glass')}
+            <div>
+              <div class="beaker-formula">4. Cam Kap</div>
+              <div class="beaker-sub">Bazların cama uzun süreli etkisi</div>
+            </div>
+            <svg viewBox="0 0 100 72" style="width:82px; height:60px; margin:2px auto; display:block;">
+              <rect x="22" y="14" width="56" height="50" rx="6" fill="${d.glassAged ? '#cbd5e1' : (d.glassPoured ? '#bae6fd' : '#e0f2fe')}" stroke="#0284c7" stroke-width="2.2" />
+              ${d.glassAged ? `
+                <line x1="28" y1="24" x2="68" y2="54" stroke="#475569" stroke-width="1.8" stroke-dasharray="3 2" />
+                <line x1="68" y1="24" x2="32" y2="56" stroke="#475569" stroke-width="1.8" stroke-dasharray="3 2" />
+                <text x="50" y="42" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="900">Matlaştı!</text>
+              ` : ''}
+            </svg>
+            ${d.glassPoured && !d.glassAged ? `
+              <button type="button" class="btn btn-sm btn-primary" style="width:100%; margin-top:2px;" onclick="event.stopPropagation(); s5AgeGlass();">
+                ⏩ Zamanı İleri Sar
+              </button>
+            ` : `
+              <div class="s5-status-pill ${d.glassAged ? 'ok' : (state.s5.errorCard === 'glass' ? 'err' : 'idle')}">
+                ${d.glassAged ? '✓ NaOH camı çizip matlaştırdı!' : (state.s5.errorCard === 'glass' ? '✕ NaOH (Lavabo Açıcı) dök!' : '👆 NaOH (Baz) dök')}
+              </div>
+            `}
+          </div>
+
+          <!-- 5. Plastik Kap -->
+          <div class="beaker-card clickable s5-card ${plasticDone ? 'done-card' : ''} ${state.s5.errorCard === 'plastic' ? 'error-shake' : ''}"
+            ondragover="event.preventDefault()" ondrop="s5Drop(event, 'plastic')" onclick="s5Pour('plastic')">
+            ${state.s5.errorCard === 'plastic' ? '<div class="s5-x-overlay">✕</div>' : ''}
+            ${pourSVG('plastic')}
+            <div>
+              <div class="beaker-formula">5. Plastik Kap</div>
+              <div class="beaker-sub">Asit + Baz + Tuzlu Su testi</div>
+            </div>
+            <svg viewBox="0 0 100 72" style="width:82px; height:60px; margin:2px auto; display:block;">
+              <path d="M24 16 L76 16 L71 64 L29 64 Z" fill="#f1f5f9" stroke="#334155" stroke-width="2.2" />
+              <text x="50" y="44" text-anchor="middle" fill="#15803d" font-size="10.5" font-weight="900">${plasticDone ? 'Sağlam ✓' : 'PLASTİK'}</text>
+            </svg>
+            <div class="s5-status-pill ${plasticDone ? 'ok' : 'warn'}">
+              ${plasticDone
+                ? '✓ Üçünde de aşınma yok (Güvenli)!'
+                : `Asit:${d.plasticAcid ? '✓' : '○'} Baz:${d.plasticBase ? '✓' : '○'} Tuz:${d.plasticSalt ? '✓' : '○'}`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function s5SelectBottle(id) {
+      SoundFX.click();
+      state.s5.selectedBottle = id;
+      state.s5.hintBottle = null;
+      state.s5.errorCard = null;
+      saveState();
+      renderLab5();
+    }
+
+    function s5DragStart(ev, id) {
+      state.s5.selectedBottle = id;
+      ev.dataTransfer.setData('text/plain', id);
+    }
+
+    function s5Drop(ev, target) {
+      ev.preventDefault();
+      const bId = ev.dataTransfer.getData('text/plain') || state.s5.selectedBottle;
+      if (bId) state.s5.selectedBottle = bId;
+      s5Pour(target);
+    }
+
+    function s5Pour(target) {
+      const bId = state.s5.selectedBottle;
+      const bObj = S5_BOTTLES.find(x => x.id === bId) || S5_BOTTLES[0];
+      const d = state.s5.done;
+
+      const fail = (msg, hintId) => {
+        SoundFX.error();
+        state.s5.errorCard = target;
+        state.s5.hintBottle = hintId;
+        state.s5.banner = { type: 'error', text: msg };
+        renderLab5();
+        setTimeout(() => {
+          if (state.s5.errorCard === target) {
+            state.s5.errorCard = null;
+            renderLab5();
+          }
+        }, 1800);
+      };
+
+      const animateThen = (isGas, doneFn) => {
+        SoundFX.pour();
+        if (isGas) setTimeout(() => SoundFX.bubble(), 160);
+        state.s5.pouringCard = target;
+        state.s5.pourColor = bObj.color;
+        state.s5.errorCard = null;
+        state.s5.hintBottle = null;
+        renderLab5();
+        setTimeout(() => {
+          state.s5.pouringCard = null;
+          doneFn();
+          saveState();
+          renderLab5();
+          const allOk = d.metal && d.marble && d.sponge && d.glassAged && d.plasticAcid && d.plasticBase && d.plasticSalt;
+          if (allOk) markObservationDone(5);
+        }, 620);
+      };
+
+      if (target === 'metal') {
+        if (bId === 'hcl' || bId === 'h2so4') {
+          animateThen(true, () => {
+            d.metal = true;
+            const nxt = s5GetNextGuidance();
+            state.s5.hintBottle = nxt.bottle;
+            state.s5.banner = { type: 'success', text: `Asit metalle tepkime verdi ve H₂ gazı çıkardı! ${nxt.text}` };
+          });
+        } else {
+          fail(`${bObj.label} metali aşındırmaz! Metal için raftan HCl veya H₂SO₄ seçip dök!`, 'hcl');
+        }
+      } else if (target === 'marble') {
+        if (bId === 'lemon') {
+          animateThen(true, () => {
+            d.marble = true;
+            const nxt = s5GetNextGuidance();
+            state.s5.hintBottle = nxt.bottle;
+            state.s5.banner = { type: 'success', text: `Limon suyu mermeri aşındırıp CO₂ gazı çıkardı ve beyazlattı! ${nxt.text}` };
+          });
+        } else {
+          fail(`Mermer üzerindeki mutfak etkisini görmek için raftan 🍋 Limon Suyu seçip dök!`, 'lemon');
+        }
+      } else if (target === 'sponge') {
+        if (bId === 'h2so4') {
+          animateThen(true, () => {
+            d.sponge = true;
+            const nxt = s5GetNextGuidance();
+            state.s5.hintBottle = nxt.bottle;
+            state.s5.banner = { type: 'success', text: `H₂SO₄ (Zaç Yağı) bulaşık süngerini anında delip parçaladı! ${nxt.text}` };
+          });
+        } else {
+          fail(`${bObj.label} burada yeterli değil! Süngerin delinmesini görmek için raftan H₂SO₄ (Zaç Yağı) seçip dök!`, 'h2so4');
+        }
+      } else if (target === 'glass') {
+        if (bId === 'naoh') {
+          animateThen(false, () => {
+            d.glassPoured = true;
+            state.s5.banner = { type: 'info', text: 'Cam kaba NaOH (baz) döküldü! Şimdi cam kartındaki "⏩ Zamanı İleri Sar" butonuna bas.' };
+          });
+        } else {
+          fail(`${bObj.label} cama zarar vermez! Camı matlaştıran etkiyi görmek için raftan NaOH (Lavabo Açıcı) seçip dök!`, 'naoh');
+        }
+      } else if (target === 'plastic') {
+        if (bId === 'hcl' || bId === 'h2so4') {
+          animateThen(false, () => {
+            d.plasticAcid = true;
+            const nxt = s5GetNextGuidance();
+            state.s5.hintBottle = nxt.bottle;
+            state.s5.banner = { type: 'success', text: `Asit plastik kaba hiç zarar vermedi! ${nxt.text}` };
+          });
+        } else if (bId === 'naoh') {
+          animateThen(false, () => {
+            d.plasticBase = true;
+            const nxt = s5GetNextGuidance();
+            state.s5.hintBottle = nxt.bottle;
+            state.s5.banner = { type: 'success', text: `Baz (NaOH) da plastik kaba zarar vermedi! ${nxt.text}` };
+          });
+        } else if (bId === 'nacl') {
+          animateThen(false, () => {
+            d.plasticSalt = true;
+            const nxt = s5GetNextGuidance();
+            state.s5.hintBottle = nxt.bottle;
+            state.s5.banner = { type: 'success', text: `Tuzlu su da plastik kaba zarar vermedi! ${nxt.text}` };
+          });
+        } else {
+          fail('Plastik kapta asit (HCl/H₂SO₄), baz (NaOH) ve tuzlu su (NaCl) dene!', !d.plasticAcid ? 'hcl' : (!d.plasticBase ? 'naoh' : 'nacl'));
+        }
+      }
+    }
+
+    function s5AgeGlass() {
+      SoundFX.success();
+      state.s5.done.glassAged = true;
+      const nxt = s5GetNextGuidance();
+      state.s5.hintBottle = nxt.bottle;
+      state.s5.banner = { type: 'success', text: `Tekrarlı yıkama sonrası baz (NaOH) camı çizip matlaştırdı! ${nxt.text}` };
+      saveState();
+      renderLab5();
+      const d = state.s5.done;
+      if (d.metal && d.marble && d.sponge && d.glassAged && d.plasticAcid && d.plasticBase && d.plasticSalt) {
+        markObservationDone(5);
+      }
+    }
+
+    /* ========================================================================
+       AŞAMA 6: TEMİZLİK DEDEKTİFİ VE GÜVENLİK TEDBİRLERİ
+       ======================================================================== */
+    const S6_SAFETY = [
+      { id: 'corr', icon: '☣️', title: 'Aşındırıcı', desc: 'Cilde ve metal/mermere zarar verir' },
+      { id: 'tox', icon: '☠️', title: 'Zehirli', desc: 'Solunmamalı, yutulmamalıdır' },
+      { id: 'glove', icon: '🧤', title: 'Eldiven & Maske', desc: 'Temizlikte koruyucu kullan' },
+      { id: 'vent', icon: '🪟', title: 'Havalandır & Karıştırma', desc: 'Pencereyi aç, maddeleri karıştırma' }
+    ];
+
+    function renderLab6() {
+      const s6 = state.s6;
+      const safeCnt = Object.keys(s6.safetyChecked).filter(k => s6.safetyChecked[k]).length;
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Dedektiflik: ${s6.mixed ? '✓' : '○'} • Tedbir: ${safeCnt}/4`;
+
+      const container = document.getElementById('labContent');
+      container.innerHTML = `
+        <div class="newspaper-card">
+          <div class="newspaper-head">
+            <span>📰 GÜNLÜK HABER: BANYODA TEMİZLİK FACİASI!</span>
+            <span style="font-size:0.72rem; color:#92400e;">Vaka Dosyası #6</span>
+          </div>
+          <p style="font-size:0.78rem; color:#451a03; font-weight:600;">
+            "Banyoyu daha iyi temizlemek isteyen bir vatandaş, kapalı kapı ardında <strong>tuz ruhu</strong> ve <strong>çamaşır suyunu</strong> aynı kovaya dökünce çıkan zehirli gazdan etkilenerek hayatını kaybetti." — <strong>Dedektif görevin:</strong> İki sıvıyı test et ve ölümcül gazı keşfet!
+          </p>
+        </div>
+
+        <div class="s6-grid">
+          <!-- Kap 1: Tuz Ruhu -->
+          <div class="beaker-card ${s6.hclType === 'asit' ? 'done-card' : ''}">
+            <div>
+              <div class="beaker-formula">1. Kap: Tuz Ruhu (HCl)</div>
+              <div class="beaker-sub">${s6.hclPoured ? 'pH Metre Ölçümü: pH = 1' : 'Önce kabı doldur ve pH ölç'}</div>
+            </div>
+            ${renderBeakerSVG(s6.hclPoured ? '#fca5a5' : '#e2e8f0', s6.hclPoured ? 'pH: 1' : 'Boş')}
+            ${!s6.hclPoured ? `
+              <button type="button" class="btn btn-sm btn-primary" onclick="s6Pour('hcl')">🧪 Tuz Ruhu Dök & Ölç</button>
+            ` : `
+              <div style="display:flex; gap:5px; justify-content:center;">
+                <button type="button" class="btn btn-sm ${s6.hclType === 'asit' ? 'btn-success' : 'btn-outline'}" onclick="s6Classify('hcl','asit')">Asit</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="s6Classify('hcl','baz')">Baz</button>
+              </div>
+            `}
+          </div>
+
+          <!-- Kap 2: Çamaşır Suyu -->
+          <div class="beaker-card ${s6.bleachType === 'baz' ? 'done-card' : ''}">
+            <div>
+              <div class="beaker-formula">2. Kap: Çamaşır Suyu (NaClO)</div>
+              <div class="beaker-sub">${s6.bleachPoured ? 'pH Metre Ölçümü: pH = 12' : 'Önce kabı doldur ve pH ölç'}</div>
+            </div>
+            ${renderBeakerSVG(s6.bleachPoured ? '#93c5fd' : '#e2e8f0', s6.bleachPoured ? 'pH: 12' : 'Boş')}
+            ${!s6.bleachPoured ? `
+              <button type="button" class="btn btn-sm btn-primary" onclick="s6Pour('bleach')">🧪 Çamaşır Suyu Dök & Ölç</button>
+            ` : `
+              <div style="display:flex; gap:5px; justify-content:center;">
+                <button type="button" class="btn btn-sm btn-outline" onclick="s6Classify('bleach','asit')">Asit</button>
+                <button type="button" class="btn btn-sm ${s6.bleachType === 'baz' ? 'btn-success' : 'btn-outline'}" onclick="s6Classify('bleach','baz')">Baz</button>
+              </div>
+            `}
+          </div>
+
+          <!-- Karışım Kabı -->
+          <div class="beaker-card ${s6.mixed ? 'chlorine-alarm' : ''}" style="${s6.mixed ? 'background:#fef2f2;' : ''}">
+            <div>
+              <div class="beaker-formula">3. Test Kabı (Karışım)</div>
+              <div class="beaker-sub">${s6.mixed ? '☠️ ZEHİRLİ KLOR GAZI (Cl₂) ÇIKTI!' : 'İki maddeyi tanımlayıp karıştır'}</div>
+            </div>
+            <svg viewBox="0 0 110 74" style="width:94px; height:64px; margin:2px auto; display:block;">
+              ${s6.mixed ? `
+                <ellipse cx="42" cy="22" rx="18" ry="12" fill="#a3e635" opacity="0.72" />
+                <ellipse cx="64" cy="18" rx="20" ry="13" fill="#84cc16" opacity="0.65" />
+                <text x="55" y="23" text-anchor="middle" fill="#1a2e05" font-size="11" font-weight="900">Cl₂ GAZI!</text>
+              ` : ''}
+              <path d="M26 36 L84 36 L80 68 L30 68 Z" fill="${s6.mixed ? '#bef264' : '#e2e8f0'}" stroke="#475569" stroke-width="2" />
+            </svg>
+            <button type="button"
+              class="btn btn-sm ${s6.mixed ? 'btn-danger' : 'btn-primary'}"
+              ${s6.hclType === 'asit' && s6.bleachType === 'baz' && !s6.mixed ? '' : 'disabled'}
+              onclick="s6Mix()">
+              ${s6.mixed ? '🚨 Klor Gazı Alarmı!' : '⚗️ Test Kabında Karıştır'}
+            </button>
+          </div>
+        </div>
+
+        ${s6.mixed ? `
+          <div class="danger-banner" style="margin-top:7px;">
+            🚨 <strong>HAYATİ UYARI:</strong> Temizlik için dahi olsa evde temizlik malzemeleri (özellikle asidik tuz ruhu/kireç çözücü ile bazik çamaşır suyu) <strong>ASLA KARIŞTIRILMAMALIDIR!</strong>
+          </div>
+        ` : ''}
+
+        <div class="safety-grid">
+          ${S6_SAFETY.map(item => {
+            const chk = Boolean(s6.safetyChecked[item.id]);
+            return `
+              <button type="button" class="safety-card ${chk ? 'checked' : ''}" onclick="s6ToggleSafety('${item.id}')">
+                <span style="font-size:1.15rem;">${item.icon}</span>
+                <div style="text-align:left;">
+                  <div>${chk ? '✓ ' : ''}${item.title}</div>
+                  <div style="font-size:0.63rem; font-weight:600; opacity:0.85;">${item.desc}</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function s6Pour(which) {
+      SoundFX.pour();
+      if (which === 'hcl') state.s6.hclPoured = true;
+      else state.s6.bleachPoured = true;
+      saveState();
+      renderLab6();
+    }
+
+    function s6Classify(which, type) {
+      const ok = (which === 'hcl' && type === 'asit') || (which === 'bleach' && type === 'baz');
+      if (ok) {
+        SoundFX.success();
+        if (which === 'hcl') state.s6.hclType = 'asit';
+        else state.s6.bleachType = 'baz';
+        saveState();
+        renderLab6();
+      } else {
+        SoundFX.error();
+        showToast(which === 'hcl' ? '❌ pH 1 (7’den küçük) olduğu için Tuz Ruhu ASİTTİR!' : '❌ pH 12 (7’den büyük) olduğu için Çamaşır Suyu BAZDIR!', 'err');
+      }
+    }
+
+    function s6Mix() {
+      SoundFX.alarm();
+      SoundFX.bubble();
+      state.s6.mixed = true;
+      saveState();
+      renderLab6();
+      s6CheckDone();
+    }
+
+    function s6ToggleSafety(id) {
+      SoundFX.click();
+      state.s6.safetyChecked[id] = true;
+      saveState();
+      renderLab6();
+      s6CheckDone();
+    }
+
+    function s6CheckDone() {
+      const safeCnt = Object.keys(state.s6.safetyChecked).filter(k => state.s6.safetyChecked[k]).length;
+      if (state.s6.mixed && safeCnt === 4) markObservationDone(6);
+    }
+
+    /* ========================================================================
+       AŞAMA 7: ELEKTRİKSEL İLETKENLİK (SÜRÜKLE-BIRAK + OTOMATİK DEVRE KESME)
+       ======================================================================== */
+    const S7_CAPS = [
+      ...SOLUTIONS.map(s => ({
+        id: s.id, formula: s.formula, title: s.title, daily: s.daily, conductivity: s.conductivity
+      })),
+      {
+        id: 'water', formula: 'H₂O', title: 'Saf Su (Kontrol Kabı)', daily: 'Serbest iyon içermez', conductivity: 'off'
+      }
+    ];
+
+    function renderLab7() {
+      const testedCnt = Object.keys(state.s7.tested).filter(k => state.s7.tested[k]).length;
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Test Edilen Kap: ${testedCnt}/6`;
+
+      const act = S7_CAPS.find(c => c.id === state.s7.activeId);
+      const bulbState = act ? act.conductivity : 'empty';
+      const bulbFill = bulbState === 'bright' ? '#fde047' : (bulbState === 'dim' ? '#fef08a' : '#334155');
+      const bulbGlow = bulbState === 'bright' ? 'drop-shadow(0 0 14px #facc15)' : (bulbState === 'dim' ? 'drop-shadow(0 0 6px #fde047)' : 'none');
+
+      const container = document.getElementById('labContent');
+      container.innerHTML = `
+        <div class="circuit-stage" id="s7CircuitStage"
+          ondragover="event.preventDefault(); this.classList.add('drag-over');"
+          ondragleave="this.classList.remove('drag-over');"
+          ondrop="s7DropOnCircuit(event)">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+            <span style="font-size:0.78rem; font-weight:800; color:#bae6fd;">
+              ⚡ Sürükle-Bırak İletkenlik Devresi — ${act ? `Test Edilen: ${act.title}` : 'TEST ALANI BOŞ (Bir kabı buraya sürükle veya tıkla)'}
+            </span>
+            <button type="button" class="btn btn-sm btn-outline" style="background:#1e293b; color:#f8fafc; border-color:#475569;" onclick="s7Disconnect()">
+              🔌 Devreyi Kes
+            </button>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-around; flex-wrap:wrap; gap:10px;">
+            <svg viewBox="0 0 420 112" style="width:min(100%, 420px); height:98px;">
+              <!-- Pil -->
+              <rect x="20" y="34" width="44" height="38" rx="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+              <text x="42" y="57" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">PİL</text>
+              <!-- Kablolar -->
+              <path d="M64 46 L160 46 L160 22 L210 22" fill="none" stroke="#38bdf8" stroke-width="3" />
+              <path d="M250 22 L310 22 L310 ${act ? '76' : '50'}" fill="none" stroke="#38bdf8" stroke-width="3" style="transition:all 0.25s ease;" />
+              <path d="M64 60 L270 60 L270 ${act ? '76' : '50'}" fill="none" stroke="#f87171" stroke-width="3" style="transition:all 0.25s ease;" />
+              <!-- Ampul -->
+              <circle cx="230" cy="24" r="18" fill="${bulbFill}" stroke="#94a3b8" stroke-width="2" style="filter:${bulbGlow}; transition:all 0.25s ease;" />
+              <text x="230" y="28" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="900">${bulbState === 'bright' ? 'PARLAK' : (bulbState === 'dim' ? 'SÖNÜK' : 'KAPALI')}</text>
+              <!-- Elektrotlar -->
+              <rect x="266" y="${act ? '62' : '40'}" width="8" height="24" rx="2" fill="#cbd5e1" />
+              <rect x="306" y="${act ? '62' : '40'}" width="8" height="24" rx="2" fill="#cbd5e1" />
+              <!-- Test Kabı -->
+              <rect x="252" y="66" width="76" height="40" rx="6" fill="${act ? '#38bdf8' : 'rgba(148,163,184,0.16)'}" fill-opacity="${act ? '0.45' : '1'}" stroke="${act ? '#7dd3fc' : '#64748b'}" stroke-width="2" stroke-dasharray="${act ? 'none' : '4 3'}" />
+              <text x="290" y="92" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">${act ? act.formula : 'BOŞ'}</text>
+            </svg>
+
+            <div style="max-width:300px; font-size:0.78rem; font-weight:700; line-height:1.35;">
+              ${bulbState === 'bright' ? '💡 <span style="color:#fde047;">AMPUL PARLAK YANDI!</span> Çözeltide çok sayıda serbest iyon olduğu için elektriği güçlü iletti.'
+                : (bulbState === 'dim' ? '💡 <span style="color:#fef08a;">AMPUL SÖNÜK YANDI!</span> Amonyak (NH₃) zayıf bazdır, daha az iyon oluşturur ama elektriği iletir.'
+                : (bulbState === 'off' ? '⚫ <span style="color:#fca5a5;">AMPUL HİÇ YANMADI!</span> Saf su (H₂O) serbest iyon içermediği için elektriği iletmez.'
+                : '👆 Aşağıdaki 6 kaptan birini buraya <strong>sürükleyip bırak</strong> (veya tıkla). Başka kaba geçtiğinde devre otomatik kesilir!'))}
+            </div>
+          </div>
+        </div>
+
+        <div class="beakers-grid cols-6">
+          ${S7_CAPS.map(c => {
+            const done = Boolean(state.s7.tested[c.id]);
+            const isAct = state.s7.activeId === c.id;
+            return `
+              <div class="beaker-card clickable ${isAct ? 'active-card' : ''} ${done ? 'done-card' : ''}"
+                draggable="true"
+                onmouseenter="s7AutoDisconnect('${c.id}')"
+                ondragstart="s7DragStart(event, '${c.id}')"
+                onclick="s7TestCap('${c.id}')">
+                <div>
+                  <div class="beaker-formula">${c.formula}</div>
+                  <div class="beaker-sub">${c.id === 'water' ? 'Saf Su (Kontrol)' : c.daily.split('•')[0]}</div>
+                </div>
+                ${renderBeakerSVG(c.id === 'water' ? '#e0f2fe' : '#bae6fd', c.formula)}
+                <div style="font-size:0.68rem; font-weight:800; color:${done ? (c.conductivity === 'off' ? '#b91c1c' : '#15803d') : '#2563eb'};">
+                  ${done ? (c.conductivity === 'off' ? '✕ İletmez' : (c.conductivity === 'dim' ? '✓ Sönük' : '✓ Parlak')) : '⚡ Sürükle / Tıkla'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function s7AutoDisconnect(hoverId) {
+      if (state.s7.activeId && state.s7.activeId !== hoverId) {
+        state.s7.activeId = null;
+        renderLab7();
+      }
+    }
+
+    function s7Disconnect() {
+      SoundFX.click();
+      state.s7.activeId = null;
+      renderLab7();
+    }
+
+    function s7DragStart(ev, capId) {
+      if (state.s7.activeId && state.s7.activeId !== capId) {
+        state.s7.activeId = null;
+      }
+      ev.dataTransfer.setData('text/plain', capId);
+    }
+
+    function s7DropOnCircuit(ev) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove('drag-over');
+      const capId = ev.dataTransfer.getData('text/plain');
+      if (capId) s7TestCap(capId);
+    }
+
+    function s7TestCap(capId) {
+      const cap = S7_CAPS.find(c => c.id === capId);
+      if (!cap) return;
+      state.s7.activeId = capId;
+      state.s7.tested[capId] = true;
+      if (cap.conductivity === 'off') SoundFX.error();
+      else SoundFX.probeBeep();
+      saveState();
+      renderLab7();
+
+      const testedCnt = Object.keys(state.s7.tested).filter(k => state.s7.tested[k]).length;
+      if (testedCnt === S7_CAPS.length) markObservationDone(7);
+    }
+
+    /* ========================================================================
+       AŞAMA 8: GÜNLÜK YAŞAM ÖZELLİKLERİ VE 6 GİZEMLİ KAP
+       ======================================================================== */
+    const S8_MYSTERY = [
+      { id: 'm1', code: 'Kap A', name: 'Limon Suyu', type: 'asit', ph: 2, litmus: 'Kırmızı', cabbage: 'Kırmızı', clue: 'Tadı ekşidir (pH 2)' },
+      { id: 'm2', code: 'Kap B', name: 'Çilek Suyu', type: 'asit', ph: 3.5, litmus: 'Kırmızı', cabbage: 'Pembe', clue: 'Tadı ekşidir (pH 3,5)' },
+      { id: 'm3', code: 'Kap C', name: 'Yoğurt Suyu', type: 'asit', ph: 4.5, litmus: 'Kırmızı', cabbage: 'Açık Pembe', clue: 'Laktik asit içerir (pH 4,5)' },
+      { id: 'm4', code: 'Kap D', name: 'Saf Su', type: 'notr', ph: 7, litmus: 'Değişmez', cabbage: 'Mor', clue: 'Nötrdür (pH 7)' },
+      { id: 'm5', code: 'Kap E', name: 'Kabartma Tozu', type: 'baz', ph: 8.5, litmus: 'Mavi', cabbage: 'Mavi-Yeşil', clue: 'Zayıf bazdır (pH 8,5)' },
+      { id: 'm6', code: 'Kap F', name: 'Diş Macunu', type: 'baz', ph: 9.5, litmus: 'Mavi', cabbage: 'Yeşil', clue: 'Ele kayganlık verir (pH 9,5)' }
+    ];
+
+    function renderLab8() {
+      const solvedCnt = Object.keys(state.s8.solved).filter(k => state.s8.solved[k]).length;
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Çözülen Gizemli Kap: ${solvedCnt}/6`;
+
+      const t = state.s8.activeTool;
+      const container = document.getElementById('labContent');
+      container.innerHTML = `
+        <div class="danger-banner">
+          ⚠️ <strong>GÜVENLİK KURALI:</strong> Laboratuvar ve temizlik kimyasallarının tadına <strong>ASLA BAKILMAZ</strong> ve çıplak elle dokunulmaz! (Gıda asitleri ekşi; sabun/diş macunu gibi bazlar acı ve ele kaygandır.)
+        </div>
+
+        <div class="tool-bar">
+          <span style="font-size:0.75rem; font-weight:800; color:#334155;">🧰 Test Aracı Seç:</span>
+          <button type="button" class="tool-btn ${t === 'ph' ? 'active' : ''}" onclick="s8SetTool('ph')">📏 pH Metre</button>
+          <button type="button" class="tool-btn ${t === 'litmus' ? 'active' : ''}" onclick="s8SetTool('litmus')">📄 Turnusol</button>
+          <button type="button" class="tool-btn ${t === 'cabbage' ? 'active' : ''}" onclick="s8SetTool('cabbage')">🟣 Kırmızı Lahana</button>
+        </div>
+
+        <div class="beakers-grid cols-6">
+          ${S8_MYSTERY.map(m => {
+            const tested = state.s8.tested[m.id] || {};
+            const solved = Boolean(state.s8.solved[m.id]);
+            const hasAnyTest = Object.keys(tested).length > 0;
+            const liqCol = tested.cabbage
+              ? (m.type === 'asit' ? '#ec4899' : (m.type === 'baz' ? '#0d9488' : '#7b2cbf'))
+              : '#bae6fd';
+            return `
+              <div class="beaker-card ${solved ? 'done-card' : ''}">
+                <div>
+                  <div class="beaker-formula">${solved ? `✓ ${m.name}` : `❓ ${m.code}`}</div>
+                  <div class="beaker-sub">${hasAnyTest ? m.clue : 'Önce test aracıyla ölç'}</div>
+                </div>
+                <div onclick="s8Test('${m.id}')" style="cursor:pointer;">
+                  ${renderBeakerSVG(liqCol, solved ? m.type.toUpperCase() : m.code)}
+                </div>
+                <div style="font-size:0.65rem; font-weight:800; color:#334155; min-height:18px;">
+                  ${tested.ph ? `pH:${m.ph} ` : ''}${tested.litmus ? `T:${m.litmus} ` : ''}${tested.cabbage ? `L:${m.cabbage}` : ''}
+                </div>
+                <select class="decision-select" style="margin-top:3px;" onchange="s8Guess('${m.id}', this.value)" ${!hasAnyTest || solved ? 'disabled' : ''}>
+                  <option value="">${hasAnyTest ? 'Etiket Seç...' : 'Önce Ölç'}</option>
+                  ${S8_MYSTERY.map(opt => `<option value="${opt.id}" ${solved && opt.id === m.id ? 'selected' : ''}>${opt.name} (${opt.type})</option>`).join('')}
+                </select>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function s8SetTool(tool) {
+      SoundFX.click();
+      state.s8.activeTool = tool;
+      renderLab8();
+    }
+
+    function s8Test(mId) {
+      const tool = state.s8.activeTool;
+      if (tool === 'cabbage') SoundFX.drop();
+      else SoundFX.probeBeep();
+      if (!state.s8.tested[mId]) state.s8.tested[mId] = {};
+      state.s8.tested[mId][tool] = true;
+      saveState();
+      renderLab8();
+    }
+
+    function s8Guess(mId, guessId) {
+      if (!guessId) return;
+      if (mId === guessId) {
+        SoundFX.success();
+        state.s8.solved[mId] = true;
+        saveState();
+        renderLab8();
+        const solvedCnt = Object.keys(state.s8.solved).filter(k => state.s8.solved[k]).length;
+        if (solvedCnt === S8_MYSTERY.length) markObservationDone(8);
+      } else {
+        SoundFX.error();
+        showToast('❌ Bu etiket pH/ayraç sonucuna uymuyor; ipucuna tekrar bak!', 'err');
+        renderLab8();
+      }
+    }
+
+    /* ========================================================================
+       AŞAMA 9: NÖTRALLEŞME TEPKİMESİ VE CANLI pH GRAFİĞİ
+       ======================================================================== */
+    const PH_CURVE_A = [0, 1.0, 2.0, 3.2, 4.8, 7.0, 10.2, 12.2, 13.4, 14.0];
+    const PH_CURVE_B = [14.0, 13.0, 12.0, 10.8, 9.2, 7.0, 3.8, 1.8, 0.6, 0.0];
+
+    function renderLab9() {
+      const s9 = state.s9;
+      const isA = s9.scenario === 'A';
+      const steps = isA ? s9.stepsA : s9.stepsB;
+      const curve = isA ? PH_CURVE_A : PH_CURVE_B;
+      const curPh = curve[steps];
+
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Senaryo A: ${s9.doneA ? '✓' : '○'} • Senaryo B: ${s9.doneB ? '✓' : '○'}`;
+
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const x = 42 + (i / 9) * 288;
+        const y = 148 - (curve[i] / 14) * 126;
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      const lastX = 42 + (steps / 9) * 288;
+      const lastY = 148 - (curPh / 14) * 126;
+      const liqCol = curPh < 6.5 ? '#fca5a5' : (curPh > 7.5 ? '#93c5fd' : '#c4b5fd');
+
+      const container = document.getElementById('labContent');
+      container.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="ind-btn ${isA ? 'active' : ''}" onclick="s9SetScenario('A')">
+              A) Asidin Üzerine Baz Ekle (0 → 7 → 14) ${s9.doneA ? '✓' : ''}
+            </button>
+            <button type="button" class="ind-btn ${!isA ? 'active' : ''}" onclick="s9SetScenario('B')">
+              B) Bazın Üzerine Asit Ekle (14 → 7 → 0) ${s9.doneB ? '✓' : ''}
+            </button>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline" onclick="s9ResetCurrent()">↺ Bu Senaryoyu Sıfırla</button>
+        </div>
+
+        <div class="s9-layout">
+          <div class="s9-box" ondragover="event.preventDefault()" ondrop="s9AddScale()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span style="font-size:0.8rem; font-weight:900;">${isA ? 'Beher: Kuvvetli Asit (HCl, pH 0)' : 'Beher: Kuvvetli Baz (NaOH, pH 14)'}</span>
+              <span class="stat-pill">pH: ${curPh.toFixed(1)}</span>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-around; gap:8px; margin:6px 0;">
+              <button type="button" class="bottle-chip selected" draggable="true" onclick="s9AddScale()" ${steps >= 9 ? 'disabled' : ''}>
+                🧴 ${isA ? 'NaOH (pH 14)' : 'HCl (pH 0)'} Sürükle / Ekle
+              </button>
+              ${renderBeakerSVG(liqCol, `pH ${curPh.toFixed(1)}`)}
+            </div>
+
+            <div style="font-size:0.75rem; font-weight:800; color:${steps === 5 ? '#15803d' : '#1e3a8a'}; margin-bottom:6px;">
+              ${steps === 0 ? 'Başlangıç durumu: Ekleme yaparak nötralleşmeyi başlat.'
+                : (steps < 5 ? `Eklenen: ${steps}/5 ölçek — pH 7’ye doğru yaklaşıyor...`
+                : (steps === 5 ? '🎉 TAM NÖTRALLEŞME (pH = 7)! Tuz (NaCl) + Su (H₂O) oluştu. Ekleme durduğunda pH 7’de sabit kalır!'
+                : `⚠️ Aşırı Ekleme (${steps} ölçek): pH 7’yi geçti ve ${isA ? 'bazik' : 'asidik'} bölgeye girdi!`))}
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="s9AddScale()" ${steps >= 9 ? 'disabled' : ''}>
+                ${steps === 5 ? (isA ? '➕ Baz Eklemeye Devam Et (7’yi Geç)' : '➕ Asit Eklemeye Devam Et (7’yi Geç)') : '🧪 +1 Ölçek Ekle'}
+              </button>
+            </div>
+          </div>
+
+          <div class="s9-box">
+            <div style="font-size:0.78rem; font-weight:900; margin-bottom:3px;">📈 Canlı pH – Eklenen Hacim Grafiği</div>
+            <svg viewBox="0 0 360 170" style="width:100%; height:158px; background:#fff; border:1px solid #cbd5e1; border-radius:8px;">
+              <!-- pH 7 Nötr Çizgisi -->
+              <line x1="42" y1="85" x2="338" y2="85" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4" />
+              <text x="340" y="88" text-anchor="end" fill="#7c3aed" font-size="9" font-weight="800">pH 7 (Nötr)</text>
+              <!-- Eksenler -->
+              <line x1="42" y1="18" x2="42" y2="148" stroke="#0f172a" stroke-width="2" />
+              <line x1="42" y1="148" x2="342" y2="148" stroke="#0f172a" stroke-width="2" />
+              <text x="8" y="25" fill="#0f172a" font-size="9" font-weight="900">pH 14</text>
+              <text x="14" y="88" fill="#7c3aed" font-size="9" font-weight="900">pH 7</text>
+              <text x="14" y="150" fill="#0f172a" font-size="9" font-weight="900">pH 0</text>
+              <text x="192" y="164" text-anchor="middle" fill="#475569" font-size="9" font-weight="800">Eklenen ${isA ? 'Baz (NaOH)' : 'Asit (HCl)'} Miktarı (5 = Eşdeğer)</text>
+              <!-- Eğri -->
+              ${pts.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="${isA ? '#2563eb' : '#dc2626'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+              <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="5.5" fill="#16a34a" stroke="#fff" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="rule-banner">
+          🔎 <strong>Dedektif Notu (6. Aşama ile Fark):</strong> Laboratuvarda saf <strong>HCl + NaOH</strong> kontrollü karıştırıldığında <strong>tuz + su</strong> oluşur (ısı çıkardığı için evde denenmez). 6. aşamadaki ölümcül klor gazı (<strong>Cl₂</strong>), çamaşır suyunun içindeki özel hipoklorit (NaClO) bileşiğinin asitle tepkimesinden kaynaklanır!
+        </div>
+      `;
+    }
+
+    function s9SetScenario(sc) {
+      SoundFX.click();
+      state.s9.scenario = sc;
+      saveState();
+      renderLab9();
+    }
+
+    function s9ResetCurrent() {
+      SoundFX.click();
+      if (state.s9.scenario === 'A') state.s9.stepsA = 0;
+      else state.s9.stepsB = 0;
+      saveState();
+      renderLab9();
+    }
+
+    function s9AddScale() {
+      SoundFX.drop();
+      const s9 = state.s9;
+      if (s9.scenario === 'A' && s9.stepsA < 9) {
+        s9.stepsA += 1;
+        if (s9.stepsA === 5) SoundFX.success();
+        if (s9.stepsA >= 6) s9.doneA = true;
+      } else if (s9.scenario === 'B' && s9.stepsB < 9) {
+        s9.stepsB += 1;
+        if (s9.stepsB === 5) SoundFX.success();
+        if (s9.stepsB >= 6) s9.doneB = true;
+      }
+      saveState();
+      renderLab9();
+      if (s9.doneA && s9.doneB) markObservationDone(9);
+    }
+
+    /* ========================================================================
+       AŞAMA 10: ASİT YAĞMURLARI, EKOSİSTEM VE ÇÖZÜM ÖNERİLERİ
+       ======================================================================== */
+    function renderLab10() {
+      const s10 = state.s10;
+      const activeCount = [s10.filters, s10.electric, s10.forest, s10.renewable].filter(Boolean).length;
+      const lakePh = +(4.2 + activeCount * 0.75).toFixed(1); // 4.2 -> 7.2
+      const isHealthy = activeCount === 4;
+
+      const counter = document.getElementById('obsCounterBadge');
+      if (counter) counter.textContent = `Uygulanan Çözüm: ${activeCount}/4 • Göl pH: ${lakePh}`;
+
+      const skyCol = activeCount >= 3 ? '#bae6fd' : (activeCount >= 1 ? '#cbd5e1' : '#94a3b8');
+      const waterCol = activeCount >= 3 ? '#38bdf8' : (activeCount >= 1 ? '#64748b' : '#78716c');
+      const treeCol = activeCount >= 3 ? '#16a34a' : (activeCount >= 1 ? '#84cc16' : '#a16207');
+      const leftPhY = 48 - ((lakePh - 3.5) / 4.5) * 38;
+
+      const container = document.getElementById('labContent');
+      container.innerHTML = `
+        <div class="eco-grid">
+          <!-- Sol Sahne: Fosil Yakıtlı Bölge -->
+          <div class="eco-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:0.8rem; color:${isHealthy ? '#15803d' : '#991b1b'};">
+                ${isHealthy ? '🌿 Kurtarılan Bölge (Temiz)' : '🏭 Fosil Yakıtlı Bölge (Asit Yağmuru)'}
+              </strong>
+              <span class="stat-pill" style="${isHealthy ? 'background:#dcfce7; color:#15803d; border-color:#4ade80;' : 'background:#fee2e2; color:#991b1b; border-color:#f87171;'}">
+                Göl pH: ${lakePh}
+              </span>
+            </div>
+
+            <svg viewBox="0 0 320 132" style="width:100%; height:118px; border-radius:8px; border:1px solid #cbd5e1; background:${skyCol};">
+              <!-- Bulut & Gazlar -->
+              <ellipse cx="115" cy="24" rx="46" ry="15" fill="${activeCount >= 3 ? '#ffffff' : '#475569'}" />
+              ${activeCount < 4 ? `<text x="115" y="28" text-anchor="middle" fill="${activeCount >= 3 ? '#334155' : '#fde047'}" font-size="8.5" font-weight="900">CO₂ • SO₂ • NO₂ + H₂O</text>` : `<text x="115" y="28" text-anchor="middle" fill="#0284c7" font-size="8.5" font-weight="900">Temiz Bulut (pH ~6)</text>`}
+              <!-- Yağmur -->
+              <line x1="88" y1="40" x2="82" y2="62" stroke="${activeCount >= 3 ? '#0284c7' : '#dc2626'}" stroke-width="2" stroke-dasharray="4 3" />
+              <line x1="115" y1="40" x2="109" y2="62" stroke="${activeCount >= 3 ? '#0284c7' : '#dc2626'}" stroke-width="2" stroke-dasharray="4 3" />
+              <line x1="142" y1="40" x2="136" y2="62" stroke="${activeCount >= 3 ? '#0284c7' : '#dc2626'}" stroke-width="2" stroke-dasharray="4 3" />
+              <!-- Fabrika / Güneş Paneli -->
+              <rect x="14" y="64" width="44" height="30" fill="#475569" />
+              <rect x="22" y="42" width="10" height="22" fill="#334155" />
+              ${s10.filters ? `<rect x="20" y="38" width="14" height="6" rx="2" fill="#16a34a" />` : ''}
+              ${s10.renewable ? `<rect x="64" y="76" width="24" height="14" fill="#2563eb" stroke="#fde047" stroke-width="1.5" />` : ''}
+              <!-- Ağaçlar & Mermer Anıt -->
+              <rect x="108" y="76" width="6" height="16" fill="#78350f" />
+              <circle cx="111" cy="68" r="${s10.forest ? '16' : '11'}" fill="${treeCol}" />
+              ${s10.forest ? `<rect x="132" y="76" width="6" height="16" fill="#78350f" /><circle cx="135" cy="68" r="14" fill="#16a34a" />` : ''}
+              <rect x="160" y="66" width="18" height="26" rx="${activeCount < 2 ? '6' : '1'}" fill="${activeCount < 2 ? '#d6d3d1' : '#f8fafc'}" stroke="#64748b" stroke-width="1.5" />
+              <!-- Göl ve Balıklar -->
+              <rect x="0" y="92" width="320" height="40" fill="${waterCol}" />
+              <g transform="translate(215, 110) ${activeCount < 2 ? 'scale(1,-1)' : ''}">
+                <ellipse cx="0" cy="0" rx="12" ry="6" fill="#f97316" />
+                <polygon points="10,0 18,-6 18,6" fill="#ea580c" />
+                <circle cx="-6" cy="-1" r="1.5" fill="#0f172a" />
+              </g>
+              <g transform="translate(268, 114) ${activeCount < 3 ? 'scale(1,-1)' : ''}">
+                <ellipse cx="0" cy="0" rx="10" ry="5" fill="#facc15" />
+                <polygon points="8,0 15,-5 15,5" fill="#eab308" />
+              </g>
+              ${s10.electric ? `<rect x="14" y="84" width="26" height="10" rx="3" fill="#22c55e" /><text x="27" y="92" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="900">EV⚡</text>` : ''}
+            </svg>
+
+            <svg viewBox="0 0 320 56" style="width:100%; height:52px; margin-top:4px; background:#fff; border:1px solid #cbd5e1; border-radius:6px;">
+              <line x1="34" y1="8" x2="34" y2="48" stroke="#334155" stroke-width="1.5" />
+              <line x1="34" y1="48" x2="306" y2="48" stroke="#334155" stroke-width="1.5" />
+              <line x1="34" y1="22" x2="306" y2="22" stroke="#16a34a" stroke-dasharray="3 3" stroke-width="1" />
+              <polyline points="38,16 120,42 200,${leftPhY.toFixed(1)} 298,${leftPhY.toFixed(1)}" fill="none" stroke="${isHealthy ? '#16a34a' : '#dc2626'}" stroke-width="2.6" />
+              <text x="4" y="16" fill="#15803d" font-size="8" font-weight="800">pH 7</text>
+              <text x="4" y="46" fill="#b91c1c" font-size="8" font-weight="800">pH 4</text>
+              <text x="170" y="54" text-anchor="middle" fill="#475569" font-size="7.5" font-weight="700">Sol Göl pH Değişim Grafiği (Şu an: ${lakePh})</text>
+            </svg>
+          </div>
+
+          <!-- Sağ Sahne: Temiz Doğa Bölgesi -->
+          <div class="eco-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:0.8rem; color:#15803d;">🌲 Temiz Doğa Bölgesi (Kontrol)</strong>
+              <span class="stat-pill" style="background:#dcfce7; color:#15803d; border-color:#4ade80;">Göl pH: 7.2</span>
+            </div>
+
+            <svg viewBox="0 0 320 132" style="width:100%; height:118px; border-radius:8px; border:1px solid #cbd5e1; background:#bae6fd;">
+              <circle cx="278" cy="24" r="14" fill="#fde047" />
+              <ellipse cx="105" cy="24" rx="44" ry="14" fill="#ffffff" />
+              <text x="105" y="28" text-anchor="middle" fill="#0284c7" font-size="8.5" font-weight="900">Temiz Hava • Doğal Yağmur</text>
+              <!-- Orman -->
+              <rect x="28" y="74" width="7" height="18" fill="#78350f" /><circle cx="31" cy="64" r="16" fill="#16a34a" />
+              <rect x="66" y="72" width="7" height="20" fill="#78350f" /><circle cx="69" cy="62" r="18" fill="#15803d" />
+              <rect x="108" y="74" width="7" height="18" fill="#78350f" /><circle cx="111" cy="65" r="15" fill="#22c55e" />
+              <!-- Sağlam Mermer Anıt -->
+              <rect x="152" y="64" width="20" height="28" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
+              <!-- Göl ve Sağlıklı Balıklar -->
+              <rect x="0" y="92" width="320" height="40" fill="#38bdf8" />
+              <g transform="translate(215, 110)">
+                <ellipse cx="0" cy="0" rx="12" ry="6" fill="#f97316" />
+                <polygon points="10,0 18,-6 18,6" fill="#ea580c" />
+                <circle cx="-6" cy="-1" r="1.5" fill="#0f172a" />
+              </g>
+              <g transform="translate(268, 114)">
+                <ellipse cx="0" cy="0" rx="10" ry="5" fill="#facc15" />
+                <polygon points="8,0 15,-5 15,5" fill="#eab308" />
+                <circle cx="-5" cy="-1" r="1.3" fill="#0f172a" />
+              </g>
+            </svg>
+
+            <svg viewBox="0 0 320 56" style="width:100%; height:52px; margin-top:4px; background:#fff; border:1px solid #cbd5e1; border-radius:6px;">
+              <line x1="34" y1="8" x2="34" y2="48" stroke="#334155" stroke-width="1.5" />
+              <line x1="34" y1="48" x2="306" y2="48" stroke="#334155" stroke-width="1.5" />
+              <polyline points="38,16 120,15 210,17 298,15" fill="none" stroke="#16a34a" stroke-width="2.6" />
+              <text x="4" y="16" fill="#15803d" font-size="8" font-weight="800">pH 7</text>
+              <text x="4" y="46" fill="#64748b" font-size="8" font-weight="800">pH 4</text>
+              <text x="170" y="54" text-anchor="middle" fill="#15803d" font-size="7.5" font-weight="700">Temiz Göl pH Grafiği (Dengeli: 7.2 — Balıklar Sağlıklı)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sol-toggles">
+          <button type="button" class="sol-toggle ${s10.filters ? 'active' : ''}" onclick="s10Toggle('filters')">
+            ${s10.filters ? '✓' : '🏭'} Baca & Egzoz Filtresi Tak
+          </button>
+          <button type="button" class="sol-toggle ${s10.electric ? 'active' : ''}" onclick="s10Toggle('electric')">
+            ${s10.electric ? '✓' : '⚡'} Elektrikli Araçlara Geç
+          </button>
+          <button type="button" class="sol-toggle ${s10.forest ? 'active' : ''}" onclick="s10Toggle('forest')">
+            ${s10.forest ? '✓' : '🌳'} Ağaçlandırmayı Artır
+          </button>
+          <button type="button" class="sol-toggle ${s10.renewable ? 'active' : ''}" onclick="s10Toggle('renewable')">
+            ${s10.renewable ? '✓' : '☀️'} Yenilenebilir Enerji
+          </button>
+        </div>
+      `;
+    }
+
+    function s10Toggle(key) {
+      state.s10[key] = !state.s10[key];
+      SoundFX.success();
+      saveState();
+      renderLab10();
+      if (state.s10.filters && state.s10.electric && state.s10.forest && state.s10.renewable) {
+        markObservationDone(10);
+      }
+    }
+
+    /* ========================================================================
+       8. FİNAL LABORATUVAR UZMAN RAPORU & SIFIRLAMA
+       ======================================================================== */
+    function openReportModal() {
+      SoundFX.click();
+      const doneCount = Object.keys(state.completed).filter(k => state.completed[k]).length;
+      const body = document.getElementById('reportModalBody');
+      body.innerHTML = `
+        <div class="modal-head">
+          <div>
+            <span class="stage-badge" style="background:#fef3c7; color:#92400e;">🏆 LGS F.8.4.4 ASİTLER VE BAZLAR</span>
+            <h3 style="font-size:1.05rem; font-weight:900; margin-top:4px;">Laboratuvar Uzman Raporu</h3>
+          </div>
+          <button type="button" class="modal-close no-print" onclick="closeModal('reportModal')">✕</button>
+        </div>
+
+        <div style="margin-bottom:10px;" class="no-print">
+          <label for="studentNameInput" style="font-size:0.78rem; font-weight:800; color:#334155;">Öğrenci Adı Soyadı:</label>
+          <input id="studentNameInput" type="text" value="${(state.studentName || '').replace(/"/g, '&quot;')}"
+            placeholder="Adını yaz..."
+            oninput="state.studentName = this.value; saveState();"
+            style="width:100%; margin-top:4px; padding:7px 10px; border-radius:8px; border:1.5px solid #cbd5e1; font-weight:700;" />
+        </div>
+
+        <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:10px 12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div><strong>Öğrenci:</strong> ${state.studentName || 'Genç Bilim İnsanı'}</div>
+          <div><strong>Toplam Puan:</strong> ⭐ ${state.score}</div>
+          <div><strong>Tamamlanan:</strong> 🏅 ${doneCount}/10 Aşama</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
+          ${STAGES.map(st => {
+            const ok = Boolean(state.completed[st.id]);
+            return `
+              <div style="padding:6px 8px; border-radius:8px; border:1.5px solid ${ok ? '#4ade80' : '#e2e8f0'}; background:${ok ? '#f0fdf4' : '#f8fafc'}; font-size:0.74rem; font-weight:700; color:${ok ? '#14532d' : '#64748b'};">
+                ${ok ? '🏅' : '○'} ${st.id}. ${st.badge}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="modal-actions no-print">
+          <button type="button" class="btn btn-outline" onclick="closeModal('reportModal')">Kapat</button>
+          <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Raporu Yazdır</button>
+        </div>
+      `;
+      document.getElementById('reportModal').classList.add('open');
+    }
+
+    function confirmFullReset() {
+      SoundFX.click();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = getDefaultState();
+      saveState();
+      closeModal('resetModal');
+      showToast('Laboratuvar sıfırlandı. 1. aşamadan başlayabilirsin!', 'info');
+      renderApp(true);
+    }
+
+    /* ========================================================================
+       9. OLAY BAĞLANTILARI VE BAŞLATMA
+       ======================================================================== */
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      updateHeaderUI();
+      if (state.soundOn) SoundFX.click();
+    });
+
+    document.getElementById('openReportBtn').addEventListener('click', openReportModal);
+    document.getElementById('openResetBtn').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('resetModal').classList.add('open');
+    });
+
+    ['tgaModal', 'reportModal', 'resetModal'].forEach(id => {
+      const m = document.getElementById(id);
+      if (m) {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) closeModal(id);
+        });
+      }
+    });
+
+    window.addEventListener('load', () => {
+      renderApp(true);
+    });
+  </script>
+</body>
+</html>
